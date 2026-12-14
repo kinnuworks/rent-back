@@ -8,7 +8,7 @@ There are no real users in this evaluation. Nobody was recruited, messaged or co
 In active Solana trader wallets, how much SOL sits in token accounts the app would close, and what share of the tokens they still hold does Coingecko onchain data mark as dead (Expired or Unlisted) or spam?
 
 ## Metric and threshold
-- Metric: (1) per wallet, SOL returned if every closable account is closed (empty accounts plus accounts of tokens labelled Expired, Unlisted or Spam): median over wallets; (2) share of non-empty held tokens labelled Expired, Unlisted or Spam, pooled over wallets. Labels by the app's own rule (Coingecko onchain token info and top pools: no listed pool = Unlisted; total pool liquidity under $100 = Expired; honeypot or no 24h volume = Stale or Spam), computed by the same code the app's backend runs.
+- Metric: (1) per wallet, SOL returned by the app's plan: the full deposit of every account it closes (empty accounts plus accounts of tokens labelled Expired, Unlisted or Spam) plus the excess above the current rent-exempt minimum of every account it keeps (P-token WithdrawExcessLamports): median over wallets, with the closing part and the keep-and-trim part also reported apart; (2) share of non-empty held tokens labelled Expired, Unlisted or Spam, pooled over wallets. Labels by the app's own rule (Coingecko onchain token info and top pools: no listed pool = Unlisted; total pool liquidity under $100 = Expired; honeypot or no 24h volume = Stale or Spam), computed by the same code the app's backend runs.
 - Threshold: (1) median reclaimable SOL at least 0.01 SOL per wallet; (2) reported against the baseline below, no threshold (it is a description of the field, not a win).
 - Interval: 95%, from `python3 evidence/interval.py` (Wilson for k of n, bootstrap for a mean or a difference)
 
@@ -52,4 +52,4 @@ Then one card per claim:
 Then a short limits paragraph, in numbers: zero real users, the interval, the data's years, and the next real test, with the metric and threshold that would change the conclusion.
 
 ## Changes after the first run
-<None yet. Each change: the date, what changed, and why.>
+None yet. 15 Dec 2026 05:15 IST, before any test-slice run: metric (1) now also counts the excess rent of kept accounts, after a mainnet simulation showed WithdrawExcessLamports is live (the building slice only, nothing reported).
