@@ -18,3 +18,13 @@ test('live: a .skr name becomes its owner wallet through the proxy; an unknown n
   await assert.rejects(resolveLookup('rentback-nobody-' + Date.now().toString(36) + '.skr'), /No wallet holds/)
   await assert.rejects(resolveLookup('alice.sol'), /wallet address or a \.skr name/)
 })
+
+test('a proxy answer that is not a wallet address is rejected, never read', async () => {
+  const { createServer } = await import('node:http')
+  const srv = createServer((_q, r) => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify({ name: 'alice.skr', owner: '../../etc' })) })
+  await new Promise<void>((ok) => srv.listen(0, ok))
+  try {
+    const port = (srv.address() as any).port
+    await assert.rejects(resolveLookup('alice.skr', `http://127.0.0.1:${port}`), /Could not look up/)
+  } finally { srv.close() }
+})
