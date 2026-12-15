@@ -66,7 +66,7 @@ export function mapInfo(json: any): InfoRow {
 
 // One budget for all callers of this instance. The Demo key allows 100 calls a minute and 10,000 credits a month (6,510 left on 15 Dec, to last
 // through judging), so no caller, or crowd of callers, can spend more than this through us.
-const PER_MINUTE = 50, PER_DAY = Number(process.env.CG_DAILY_BUDGET ?? 600)
+export const PER_MINUTE = 50; const PER_DAY = Number(process.env.CG_DAILY_BUDGET ?? 600)
 let minute = { n: 0, t: 0 }, day = { n: 0, t: 0 }
 export function budget(now = Date.now()) {
   if (now - minute.t > 60_000) minute = { n: 0, t: now }
