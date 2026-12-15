@@ -13,6 +13,8 @@ export type Holding = {
   frozen: boolean
   /** Someone other than the owner holds the account's close authority (often a trading bot). */
   closeBlocked?: boolean
+  /** A Seeker Genesis Token (checked by its Token-2022 group and metadata pointer, as Solana Mobile's own package does). */
+  sgt?: boolean
 }
 
 export type Market = {
@@ -28,7 +30,7 @@ export type Market = {
 }
 
 export type Action = 'keep' | 'sell' | 'close' | 'skip'
-export type Label = 'live' | 'fading' | 'empty' | 'unlisted' | 'spam' | 'dead' | 'stale' | 'frozen' | 'locked' | 'nft'
+export type Label = 'live' | 'fading' | 'empty' | 'unlisted' | 'spam' | 'dead' | 'stale' | 'frozen' | 'locked' | 'nft' | 'seeker'
 
 export type Grade = {
   holding: Holding
@@ -58,6 +60,8 @@ export function grade(h: Holding, m: Market | null, rentFloorLamports: number): 
     holding: h, market: m, action, label, reasons, valueUsd, lamportsBack, burn,
   })
 
+  // A held SGT sits in a frozen account by design; it is the wallet's proof of a Seeker phone, so it is named and left alone.
+  if (h.sgt) return out('keep', 'seeker', ['Your Seeker Genesis Token: it shows this wallet belongs to a Seeker phone', 'Rent Back never closes or burns it'], 0)
   if (h.frozen) return out('skip', 'frozen', ['Frozen by the token issuer, so it can\'t be closed'], 0)
   if (h.closeBlocked && (h.rawAmount === '0' || !m || m.honeypot === 'yes' || valueUsd < KEEP_VALUE_USD))
     return out('keep', 'locked', ['Another app holds the right to close this account', trim > 0 ? 'The deposit above today\'s rent minimum still comes back to you' : 'Its deposit is already at today\'s minimum'], trim)

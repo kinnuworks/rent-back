@@ -3,6 +3,8 @@ import type { Holding } from './grade.ts'
 
 export const TOKEN = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
 export const TOKEN_2022 = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'
+// Group mint of the Seeker Genesis Token collection; every SGT's metadata pointer targets it too (docs.solanamobile.com).
+export const SGT_GROUP = 'GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te'
 
 async function rpc(url: string, method: string, params: unknown[]) {
   const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
@@ -26,7 +28,25 @@ export async function scanWallet(rpcUrl: string, owner: string): Promise<Holding
       })
     }
   }
+  await markSgt(rpcUrl, out)
   return out
+}
+
+/** Marks held Seeker Genesis Tokens: a Token-2022 mint whose group member and metadata pointer both name the SGT group. */
+async function markSgt(rpcUrl: string, hs: Holding[]) {
+  const mints = [...new Set(hs.filter((h) => h.program === 'token2022' && h.rawAmount !== '0' && h.decimals === 0).map((h) => h.mint))]
+  for (let i = 0; i < mints.length; i += 100) {
+    const part = mints.slice(i, i + 100)
+    const res = await rpc(rpcUrl, 'getMultipleAccounts', [part, { encoding: 'jsonParsed', commitment: 'confirmed' }])
+    part.forEach((mint, k) => {
+      const a = res.value[k]
+      if (!a || a.owner !== TOKEN_2022) return
+      const ext: { extension: string; state: any }[] = a.data?.parsed?.info?.extensions ?? []
+      const group = ext.find((e) => e.extension === 'tokenGroupMember')?.state?.group
+      const meta = ext.find((e) => e.extension === 'metadataPointer')?.state?.metadataAddress
+      if (group === SGT_GROUP && meta === SGT_GROUP) for (const h of hs) if (h.mint === mint) h.sgt = true
+    })
+  }
 }
 
 export async function rentFloor(rpcUrl: string, space = 165): Promise<number> {

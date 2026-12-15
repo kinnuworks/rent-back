@@ -7,7 +7,7 @@ export const RPC_URL = process.env.EXPO_PUBLIC_RPC_URL ?? 'https://api.mainnet-b
 
 const ORDER = { close: 0, sell: 1, keep: 2, skip: 3 } as const
 // Within a group, what Coingecko graded comes first: spam and dead tokens before plain empty accounts, opt-in unlisted last.
-const LABEL_FIRST: Record<string, number> = { spam: 0, dead: 1, stale: 2, empty: 3, unlisted: 4, fading: 0, live: 0, nft: 1, locked: 2, frozen: 0 }
+const LABEL_FIRST: Record<string, number> = { spam: 0, dead: 1, stale: 2, empty: 3, unlisted: 4, fading: 0, live: 0, nft: 1, locked: 2, frozen: 0, seeker: 0 }
 
 // copies: for practice tokens on devnet, the mainnet mint each one copies (null = a token no DEX lists).
 export async function gradeWallet(owner: string, rpcUrl = RPC_URL, proxy?: string, copies?: Record<string, string | null>) {

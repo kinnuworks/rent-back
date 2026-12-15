@@ -255,6 +255,11 @@ export default function Home() {
 
       {result && !busy ? (
         <View>
+          {result.grades.some((g) => g.label === 'seeker') ? (
+            <View testID="seeker" className="rounded-xl bg-violet-100 dark:bg-violet-900 px-4 py-2 mb-3">
+              <Text className="text-violet-900 dark:text-violet-100 font-semibold">Seeker wallet: it holds a Seeker Genesis Token, which Rent Back never touches.</Text>
+            </View>
+          ) : null}
           <View className="rounded-2xl bg-gray-100 dark:bg-gray-900 p-4 mb-4">
             {totals.totalLamports === 0 ? (
               <Text testID="nothing-back" className="text-2xl font-bold text-gray-900 dark:text-white">{sent.length ? 'All clean.' : 'Nothing to take back: no dead, spam or empty token accounts in this wallet.'}</Text>
