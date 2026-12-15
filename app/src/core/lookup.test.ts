@@ -1,0 +1,20 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { parseLookup, resolveLookup } from './lookup.ts'
+
+test('the lookup box takes a wallet address or a Seeker .skr name', () => {
+  assert.deepEqual(parseLookup(' 3iQrz4D75VyXTEEJPXQcXha114D9wcTJKJ7aHuVM1Fyp '), { address: '3iQrz4D75VyXTEEJPXQcXha114D9wcTJKJ7aHuVM1Fyp' })
+  assert.deepEqual(parseLookup('Alice.skr'), { skr: 'alice.skr' })
+  assert.deepEqual(parseLookup('alice'), { skr: 'alice.skr' })
+  assert.equal(parseLookup('alice.sol'), null)
+  assert.equal(parseLookup('a.b.skr'), null)
+  assert.equal(parseLookup(''), null)
+})
+
+test('live: a .skr name becomes its owner wallet through the proxy; an unknown name says so', async () => {
+  const r = await resolveLookup('alice.skr')
+  assert.match(r.address, /^[1-9A-HJ-NP-Za-km-z]{32,44}$/)
+  assert.equal(r.name, 'alice.skr')
+  await assert.rejects(resolveLookup('rentback-nobody-' + Date.now().toString(36) + '.skr'), /No wallet holds/)
+  await assert.rejects(resolveLookup('alice.sol'), /wallet address or a \.skr name/)
+})
