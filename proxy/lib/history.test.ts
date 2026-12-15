@@ -14,6 +14,7 @@ test('a price history is summed up as its peak, today, and the drop between them
   assert.equal(s.lastUsd, 1.0)
   assert.equal(s.dropPct, 87.5)
   assert.equal(s.days, 3)
+  assert.equal(s.lastAt, new Date(30 * day * 1000).toISOString().slice(0, 10))
 })
 
 test('no candles means no history, never a made-up one', () => {
