@@ -19,7 +19,7 @@ The certificate DN should read `CN=Rent Back, O=Rent Back`.
 - Category: Finance / Tools
 - Short description: Dead tokens out, SOL back.
 - Long description: Rent Back grades every token in your Solana wallet with Coingecko onchain data and sorts it into Close, Sell first or Keep. One approval closes the dead, spam and empty accounts and returns their deposits. For tokens you keep, it takes back the part of the deposit above today's lower rent minimum without touching the token. A home-screen widget shows the SOL waiting, and a lock-screen alert tells you when new spam lands. It never burns NFTs, the Seeker Genesis Token included.
-- Assets still to add after the design pass: 512 × 512 icon, 1200 × 600 banner, four 1080 × 1920 screenshots.
+- Assets, ready in [docs/dapp-store](dapp-store): `icon-512.png` (512 × 512), `banner-1200x600.png`, and four 1080 × 1920 screenshots of the real app (sample wallet graded, practice wallet graded, cleaned up with the Solscan link, a Seeker wallet looked up).
 
 ## Publish (owner only)
 
