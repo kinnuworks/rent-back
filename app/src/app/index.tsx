@@ -55,8 +55,10 @@ export default function Home() {
 
   const latest = useRef('')
   const load = useCallback(async (owner: string) => {
+    // The sent list survives the re-read right after a cleanup; it clears when another wallet loads.
+    if (latest.current !== owner) setSent([])
     latest.current = owner
-    setBusy('Reading the wallet and Coingecko data…'); setError(null); setSent([]); setExcluded(new Set()); setOffers(null)
+    setBusy('Reading the wallet and Coingecko data…'); setError(null); setExcluded(new Set()); setOffers(null)
     try {
       const r = await gradeWallet(owner, rpcUrl, undefined, network === 'devnet' ? copies ?? {} : undefined)
       if (owner !== latest.current) return
@@ -221,7 +223,7 @@ export default function Home() {
         <View>
           <View className="rounded-2xl bg-gray-100 dark:bg-gray-900 p-4 mb-4">
             {totals.totalLamports === 0 ? (
-              <Text testID="nothing-back" className="text-2xl font-bold text-gray-900 dark:text-white">Nothing to take back: no dead, spam or empty token accounts in this wallet.</Text>
+              <Text testID="nothing-back" className="text-2xl font-bold text-gray-900 dark:text-white">{sent.length ? 'All clean.' : 'Nothing to take back: no dead, spam or empty token accounts in this wallet.'}</Text>
             ) : null}
             {totals.totalLamports > 0 ? <Text testID="total" className="text-4xl font-extrabold text-gray-900 dark:text-white">{sol(totals.totalLamports)} SOL back</Text> : null}
             {usd && totals.totalLamports > 0 ? <Text className="text-gray-600 dark:text-gray-300">about ${((totals.totalLamports / 1e9) * usd).toFixed(2)} at Coingecko's SOL price</Text> : null}
@@ -233,13 +235,15 @@ export default function Home() {
                 return totals.trimLamports > 0 ? `${close} · ${sol(totals.trimLamports)} from tokens you keep, whose deposits are above today's rent` : close
               })()}
             </Text> : null}
-            {(() => { const d = deadShare(result.grades); return d.held ? <Text testID="dead-share" className="text-gray-600 dark:text-gray-300 mt-1">{d.dead} of the {d.held} tokens it still holds are dead, unlisted or spam</Text> : null })()}
+            {(() => { const d = deadShare(result.grades); return d.held && d.dead ? <Text testID="dead-share" className="text-gray-600 dark:text-gray-300 mt-1">{d.dead} of the {d.held} tokens it still holds are dead, unlisted or spam</Text> : null })()}
             {mine && totals.totalLamports > 0 ? (
               <Pressable testID="get-back" onPress={() => void getItBack()} className="bg-green-600 mt-3 px-4 py-3 rounded-xl items-center">
                 <Text className="text-white font-bold text-lg">Get {sol(totals.totalLamports)} SOL back</Text>
               </Pressable>
             ) : !mine && totals.totalLamports > 0 ? (
               <Text className="text-gray-500 mt-2">Connect this wallet to get it back.</Text>
+            ) : totals.totalLamports === 0 && sent.length ? (
+              <Text className="text-gray-500 mt-2">Cleaned up: the SOL from those accounts is back in this wallet.</Text>
             ) : totals.totalLamports === 0 ? (
               <Text className="text-gray-500 mt-2">Tap Sample wallet to see a busy one, or Practice on devnet to get tokens to clean up.</Text>
             ) : null}
@@ -278,7 +282,7 @@ export default function Home() {
               ) : null}
             </View>
           ) : null)}
-          <Text className="text-xs text-gray-500 mt-4">Prices, liquidity, volume and token checks: data from CoinGecko (coingecko.com). Accounts: Solana mainnet.</Text>
+          <Text className="text-xs text-gray-500 mt-4">Prices, liquidity, volume and token checks: data from CoinGecko (coingecko.com). Accounts: Solana {network === 'devnet' ? 'devnet (practice)' : 'mainnet'}.</Text>
         </View>
       ) : null}
       <StatusBar style="auto" />
