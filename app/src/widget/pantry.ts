@@ -1,0 +1,21 @@
+// What the home-screen widget shows, saved by the app and refreshed by the widget every 30 minutes.
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import type { Grade } from '../core/grade.ts'
+import { solBack } from '../core/grade.ts'
+
+export type Pantry = { wallet: string; mine: boolean; lamportsBack: number; toClose: number; kept: number; spam: number; mints: string[]; at: string; newSpam?: string[] }
+const KEY = 'rentback:pantry'
+
+export function summarize(wallet: string, mine: boolean, grades: Grade[], prev?: Pantry | null): Pantry {
+  const t = solBack(grades)
+  const mints = grades.map((g) => g.holding.mint)
+  const old = new Set(prev?.wallet === wallet ? prev.mints : mints)
+  const newSpam = grades.filter((g) => !old.has(g.holding.mint) && (g.label === 'spam' || g.label === 'unlisted')).map((g) => g.market?.symbol ?? g.holding.mint.slice(0, 4))
+  return {
+    wallet, mine, lamportsBack: t.totalLamports, toClose: grades.filter((g) => g.action === 'close').length,
+    kept: grades.filter((g) => g.action === 'keep').length, spam: grades.filter((g) => g.label === 'spam' || g.label === 'unlisted').length,
+    mints, at: new Date().toISOString(), newSpam,
+  }
+}
+export async function savePantry(p: Pantry) { await AsyncStorage.setItem(KEY, JSON.stringify(p)) }
+export async function loadPantry(): Promise<Pantry | null> { const s = await AsyncStorage.getItem(KEY); return s ? JSON.parse(s) : null }

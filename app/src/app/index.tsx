@@ -1,0 +1,209 @@
+import { StatusBar } from 'expo-status-bar'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { address, compileTransaction, type Blockhash } from '@solana/kit'
+import { useMobileWallet } from '@wallet-ui/react-native-kit'
+import { formatError } from '../utils/format-error'
+import { gradeWallet } from '../core/run.ts'
+import { PROXY_URL } from '../core/market.ts'
+import { rpcFor, useNetwork } from '../core/network.tsx'
+import { solBack, type Grade } from '../core/grade.ts'
+import { batch, buildMessage, createNoopSigner, steps } from '../core/plan.ts'
+import { rpc } from '../core/scan.ts'
+import { requestWidgetUpdate } from 'react-native-android-widget'
+import { PantryWidget } from '../widget/PantryWidget.tsx'
+import { loadPantry, savePantry, summarize } from '../widget/pantry.ts'
+
+// A busy public wallet, read-only, so the first screen shows real graded data before anyone connects.
+const SAMPLE = '3iQrz4D75VyXTEEJPXQcXha114D9wcTJKJ7aHuVM1Fyp'
+const sol = (l: number) => (l / 1e9).toFixed(l >= 1e8 ? 2 : 4)
+const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`
+const TITLES = { close: 'Close', sell: 'Sell first', keep: 'Keep', skip: "Can't touch" } as const
+const BLURB = {
+  close: 'Dead, spam or empty. Closing returns the whole deposit.',
+  sell: 'Still worth something. Sell it in your wallet, then close it here.',
+  keep: 'Alive. The token stays; any deposit above today’s rent minimum comes back.',
+  skip: 'Frozen by the issuer.',
+} as const
+
+type Result = Awaited<ReturnType<typeof gradeWallet>>
+
+export default function Home() {
+  const { account, connect, disconnect, signAndSendTransactions } = useMobileWallet()
+  const [target, setTarget] = useState<string>(SAMPLE)
+  const [typed, setTyped] = useState('')
+  const [result, setResult] = useState<Result | null>(null)
+  const [excluded, setExcluded] = useState<Set<string>>(new Set())
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [sent, setSent] = useState<string[]>([])
+  const { network, setNetwork } = useNetwork()
+  const [copies, setCopies] = useState<Record<string, string | null> | null>(null)
+  const rpcUrl = rpcFor(network)
+  const explorer = (s: string) => `https://solscan.io/tx/${s}${network === 'devnet' ? '?cluster=devnet' : ''}`
+
+  const load = useCallback(async (owner: string) => {
+    setBusy('Reading the wallet and Coingecko data…'); setError(null); setSent([]); setExcluded(new Set())
+    try {
+      const r = await gradeWallet(owner, rpcUrl, undefined, network === 'devnet' ? copies ?? {} : undefined)
+      setResult(r)
+      if (network === 'mainnet') {
+        const prev = await loadPantry()
+        const isMine = !!account && account.address.toString() === owner
+        // The widget follows your own wallet once you connect one; before that, the sample.
+        if (isMine || !prev?.mine) {
+          const p = summarize(owner, isMine, r.grades, prev)
+          await savePantry(p)
+          await requestWidgetUpdate({ widgetName: 'Pantry', renderWidget: () => <PantryWidget p={p} /> }).catch(() => {})
+        }
+      }
+    } catch (e) { setError(formatError(e)); setResult(null) } finally { setBusy(null) }
+  }, [rpcUrl, network, copies, account])
+
+  useEffect(() => { if (network === 'mainnet' || copies) void load(target) }, [target, load, network, copies])
+  useEffect(() => { if (account) setTarget(account.address.toString()) }, [account])
+
+  const chosen = useMemo(() => (result?.grades ?? []).filter((g) => !excluded.has(g.holding.account)), [result, excluded])
+  const totals = useMemo(() => solBack(chosen), [chosen])
+  const mine = !!account && account.address.toString() === target
+
+  async function getItBack() {
+    if (!result || !account) return
+    setBusy('Building and checking the transactions…'); setError(null)
+    try {
+      const owner = createNoopSigner(address(target))
+      const batches = batch(steps(chosen, owner), owner)
+      const { value: bh, context } = await rpc(rpcUrl, 'getLatestBlockhash', [{ commitment: 'confirmed' }])
+      const lifetime = { blockhash: bh.blockhash as Blockhash, lastValidBlockHeight: BigInt(bh.lastValidBlockHeight) }
+      const txs = batches.map((b) => compileTransaction(buildMessage(owner, b, lifetime)))
+      setBusy(`Approve ${txs.length} transaction${txs.length > 1 ? 's' : ''} in your wallet…`)
+      const sigs = await signAndSendTransactions(txs, BigInt(context.slot))
+      setSent((sigs as unknown as string[]).map(String))
+      setBusy('Sent. Re-reading the wallet…')
+      await new Promise((r) => setTimeout(r, 4000))
+      await load(target)
+    } catch (e) { setError(formatError(e)) } finally { setBusy(null) }
+  }
+
+  async function practice() {
+    if (!account) return
+    setBusy('Sending practice tokens to your devnet wallet…'); setError(null)
+    try {
+      const r = await fetch(`${PROXY_URL}/api/practice?wallet=${account.address.toString()}`, { method: 'POST' })
+      const j = await r.json()
+      if (!r.ok) throw new Error(j.error ?? `practice failed (${r.status})`)
+      setCopies(Object.fromEntries(j.tokens.map((t: { mint: string; copyOf: string | null }) => [t.mint, t.copyOf])))
+      setTarget(account.address.toString())
+    } catch (e) { setError(formatError(e)) } finally { setBusy(null) }
+  }
+
+  const groups = (['close', 'sell', 'keep', 'skip'] as const).map((a) => ({ a, items: (result?.grades ?? []).filter((g) => g.action === a) }))
+
+  return (
+    <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerClassName="px-5 pt-14 pb-16">
+      <Text className="text-3xl font-extrabold text-gray-900 dark:text-white">Rent Back</Text>
+      <Text className="text-base text-gray-600 dark:text-gray-300 mb-4">Dead tokens out, SOL back.</Text>
+
+      <View className="flex-row gap-2 mb-3">
+        {account ? (
+          <Pressable onPress={() => void disconnect()} className="bg-gray-200 dark:bg-gray-800 px-4 py-3 rounded-xl">
+            <Text className="text-gray-900 dark:text-white font-semibold">Disconnect {short(account.address.toString())}</Text>
+          </Pressable>
+        ) : (
+          <Pressable testID="connect" onPress={() => void connect().catch((e) => setError(formatError(e)))} className="bg-blue-600 px-4 py-3 rounded-xl">
+            <Text className="text-white font-bold">Connect wallet</Text>
+          </Pressable>
+        )}
+        <Pressable testID="network" onPress={() => { setCopies(null); setResult(null); setTarget(SAMPLE); setNetwork(network === 'mainnet' ? 'devnet' : 'mainnet') }} className="bg-gray-200 dark:bg-gray-800 px-4 py-3 rounded-xl">
+          <Text className="text-gray-900 dark:text-white">{network === 'mainnet' ? 'Practice on devnet' : 'Back to mainnet'}</Text>
+        </Pressable>
+        {target !== SAMPLE && network === 'mainnet' ? (
+          <Pressable onPress={() => setTarget(SAMPLE)} className="bg-gray-200 dark:bg-gray-800 px-4 py-3 rounded-xl">
+            <Text className="text-gray-900 dark:text-white">Sample wallet</Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {network === 'devnet' ? (
+        <View className="rounded-2xl bg-amber-100 dark:bg-amber-900 p-4 mb-4">
+          <Text className="font-bold text-gray-900 dark:text-white">Practice mode (devnet)</Text>
+          <Text className="text-gray-700 dark:text-gray-200 mt-1">Connect a devnet wallet (the Fake Wallet works). We send it four practice tokens, each a copy of a real token graded from that token's Coingecko data, and 0.02 devnet SOL for fees. Then clean it up for real.</Text>
+          {account && !copies ? (
+            <Pressable testID="practice" onPress={() => void practice()} className="bg-amber-600 mt-3 px-4 py-3 rounded-xl items-center">
+              <Text className="text-white font-bold">Send me practice tokens</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
+      <View className="flex-row gap-2 mb-4">
+        <TextInput value={typed} onChangeText={setTyped} placeholder="Look up any wallet address" autoCapitalize="none" autoCorrect={false}
+          className="flex-1 border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-900 dark:text-white" placeholderTextColor="#888" />
+        <Pressable onPress={() => typed.trim() && setTarget(typed.trim())} className="bg-gray-900 dark:bg-white px-4 py-3 rounded-xl">
+          <Text className="text-white dark:text-black font-semibold">Check</Text>
+        </Pressable>
+      </View>
+
+      {network === 'devnet' && !copies ? null : <Text className="text-xs text-gray-500 mb-1">
+        {network === 'devnet' ? 'Practice wallet on devnet' : target === SAMPLE ? 'Sample: a busy public trader wallet, read-only' : mine ? 'Your wallet' : 'Read-only'} · {short(target)}
+      </Text>}
+
+      {busy ? (
+        <View className="flex-row items-center gap-2 my-6"><ActivityIndicator /><Text className="text-gray-700 dark:text-gray-300">{busy}</Text></View>
+      ) : null}
+      {error ? <Text className="text-red-600 my-3">{error}</Text> : null}
+
+      {result && !busy ? (
+        <View>
+          <View className="rounded-2xl bg-gray-100 dark:bg-gray-900 p-4 mb-4">
+            <Text testID="total" className="text-4xl font-extrabold text-gray-900 dark:text-white">{sol(totals.totalLamports)} SOL back</Text>
+            <Text className="text-gray-600 dark:text-gray-300 mt-1">
+              {sol(totals.closeLamports)} from closing {groups[0].items.filter((g) => !excluded.has(g.holding.account)).length} accounts · {sol(totals.trimLamports)} trimmed from tokens you keep
+            </Text>
+            {mine && totals.totalLamports > 0 ? (
+              <Pressable testID="get-back" onPress={() => void getItBack()} className="bg-green-600 mt-3 px-4 py-3 rounded-xl items-center">
+                <Text className="text-white font-bold text-lg">Get {sol(totals.totalLamports)} SOL back</Text>
+              </Pressable>
+            ) : !mine ? (
+              <Text className="text-gray-500 mt-2">Connect this wallet to get it back.</Text>
+            ) : (
+              <Text className="text-gray-500 mt-2">Nothing to take back here.</Text>
+            )}
+            {sent.map((s) => (
+              <Text key={s} onPress={() => void Linking.openURL(explorer(s))} className="text-blue-600 mt-2">Sent: {short(s)} on Solscan</Text>
+            ))}
+          </View>
+
+          {groups.map(({ a, items }) => items.length ? (
+            <View key={a} className="mb-5">
+              <Text className="text-xl font-bold text-gray-900 dark:text-white">{TITLES[a]} · {items.length}</Text>
+              <Text className="text-gray-500 mb-2">{BLURB[a]}</Text>
+              {items.slice(0, 60).map((g) => <Row key={g.holding.account} g={g} off={excluded.has(g.holding.account)}
+                onToggle={g.action === 'close' || g.action === 'keep' ? () => setExcluded((s) => { const n = new Set(s); n.has(g.holding.account) ? n.delete(g.holding.account) : n.add(g.holding.account); return n }) : undefined} />)}
+              {items.length > 60 ? <Text className="text-gray-500">and {items.length - 60} more</Text> : null}
+            </View>
+          ) : null)}
+          <Text className="text-xs text-gray-500 mt-4">Prices, liquidity, volume and token checks: data from CoinGecko (coingecko.com). Accounts: Solana mainnet.</Text>
+        </View>
+      ) : null}
+      <StatusBar style="auto" />
+    </ScrollView>
+  )
+}
+
+function Row({ g, off, onToggle }: { g: Grade; off: boolean; onToggle?: () => void }) {
+  const m = g.market as (Grade['market'] & { imageUrl?: string | null }) | null
+  return (
+    <Pressable onPress={onToggle} className={`flex-row items-center gap-3 py-2 border-b border-gray-100 dark:border-gray-900 ${off ? 'opacity-40' : ''}`}>
+      {m?.imageUrl ? <Image source={{ uri: m.imageUrl }} className="w-8 h-8 rounded-full" /> : <View className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-800" />}
+      <View className="flex-1">
+        <Text className="font-semibold text-gray-900 dark:text-white">{m?.symbol ?? short(g.holding.mint)} <Text className="text-gray-500 font-normal">{g.label}</Text></Text>
+        <Text className="text-gray-500 text-xs">{g.reasons.join(' · ')}</Text>
+      </View>
+      <View className="items-end">
+        <Text className="text-gray-900 dark:text-white">{g.lamportsBack ? `+${sol(g.lamportsBack)}` : ''}</Text>
+        {onToggle ? <Text className="text-xs text-gray-500">{off ? 'skipped' : 'tap to skip'}</Text> : null}
+      </View>
+    </Pressable>
+  )
+}
