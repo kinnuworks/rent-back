@@ -128,3 +128,11 @@ test('deadShare counts held tokens graded dead, stale, unlisted or spam, not emp
   const r = deadShare([held('dead'), held('spam'), held('unlisted'), held('stale'), held('live'), held('fading'), held('nft'), held('empty', '0')])
   assert.deepEqual(r, { dead: 4, held: 6 })
 })
+
+test('a token whose price comes back unreadable is kept, never sold or burned', () => {
+  for (const priceUsd of [NaN, Infinity, -1]) for (const m of [live, { ...live, volume24hUsd: 50, liquidityUsd: 40 }]) {
+    const g = grade(base, { ...m, priceUsd }, FLOOR)
+    assert.equal(g.action, 'keep')
+    assert.equal(g.burn, false)
+  }
+})
