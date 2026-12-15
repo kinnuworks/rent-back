@@ -11,6 +11,7 @@ import { PROXY_URL, solUsd } from '../core/market.ts'
 import { coingeckoLamports, sellQuote, shortfall, WARN_SHORTFALL, type SellQuote } from '../core/sell.ts'
 import { rpcFor, useNetwork } from '../core/network.tsx'
 import { deadShare, solBack, type Grade } from '../core/grade.ts'
+import { sigText } from '../core/sig.ts'
 import { batch, buildMessage, createNoopSigner, steps } from '../core/plan.ts'
 import { rpc } from '../core/scan.ts'
 import { requestWidgetUpdate } from 'react-native-android-widget'
@@ -104,7 +105,7 @@ export default function Home() {
       const txs = batches.map((b) => compileTransaction(buildMessage(owner, b, lifetime)))
       setBusy(`Approve ${txs.length} transaction${txs.length > 1 ? 's' : ''} in your wallet…`)
       const sigs = await signAndSendTransactions(txs, BigInt(context.slot))
-      setSent((sigs as unknown as string[]).map(String))
+      setSent((sigs as unknown as (Uint8Array | string)[]).map(sigText))
       setBusy('Sent. Re-reading the wallet…')
       await new Promise((r) => setTimeout(r, 4000))
       await load(target)
@@ -135,7 +136,7 @@ export default function Home() {
     try {
       const { context } = await rpc(rpcUrl, 'getLatestBlockhash', [{ commitment: 'confirmed' }])
       const sigs = await signAndSendTransactions(picked.map((o) => o.q!.tx), BigInt(context.slot))
-      setSent((sigs as unknown as string[]).map(String)); setOffers(null)
+      setSent((sigs as unknown as (Uint8Array | string)[]).map(sigText)); setOffers(null)
       setBusy('Sold. Re-reading the wallet: the emptied accounts move to Close…')
       await new Promise((r) => setTimeout(r, 5000))
       await load(target)
