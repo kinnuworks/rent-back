@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { deadShare, grade, solBack, type Holding, type Market } from './grade.ts'
+import { deadShare, grade, solBack, WSOL_MINT, type Holding, type Market } from './grade.ts'
 
 const base: Holding = {
   account: 'Acc1', mint: 'Mint1', program: 'token', rawAmount: '1000000', uiAmount: 1,
@@ -152,4 +152,13 @@ test('with a known price, a missing pool or volume figure counts as none (Coinge
   assert.equal(g.action, 'close'); assert.equal(g.label, 'dead')
   const v = grade(base, { ...live, priceUsd: 0.000001, volume24hUsd: null } as any, FLOOR)
   assert.equal(v.action, 'close'); assert.equal(v.label, 'stale')
+})
+
+test('wrapped SOL that holds SOL is kept and never burned, with or without a Coingecko row (bug check at 734b58a)', () => {
+  const wsol = { ...base, mint: WSOL_MINT, rawAmount: '5000000', uiAmount: 0.005, decimals: 9, lamports: 7_039_280 }
+  for (const m of [null, { ...live, symbol: 'SOL', priceUsd: null } as any, { ...live, symbol: 'SOL', priceUsd: 0.000001 }]) {
+    const g = grade(wsol, m, FLOOR)
+    assert.equal(g.action, 'keep', JSON.stringify(m?.priceUsd ?? 'no row'))
+    assert.equal(g.burn, false)
+  }
 })
