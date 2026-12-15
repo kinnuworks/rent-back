@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cgBase, parseMints, mapInfo, market, info, rateLimit, HttpError } from './cg.ts'
+import { cgBase, parseMints, mapInfo, mapMulti, market, info, rateLimit, HttpError } from './cg.ts'
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'
 
@@ -29,4 +29,11 @@ test('live: the real Coingecko API returns BONK market and info (needs COINGECKO
   assert.ok(m[BONK].priceUsd > 0 && m[BONK].liquidityUsd > 1000)
   const i = await info(BONK)
   assert.ok(i.holders && i.holders > 1000)
+})
+
+test('a missing price, liquidity or volume stays missing (null), never becomes 0', () => {
+  const rows = mapMulti({ data: [{ attributes: { address: 'M1', symbol: 'X', name: 'X', image_url: null, price_usd: null, total_reserve_in_usd: null, volume_usd: { h24: null } } }] })
+  assert.equal(rows.M1.priceUsd, null)
+  assert.equal(rows.M1.liquidityUsd, null)
+  assert.equal(rows.M1.volume24hUsd, null)
 })

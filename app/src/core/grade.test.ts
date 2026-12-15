@@ -136,3 +136,11 @@ test('a token whose price comes back unreadable is kept, never sold or burned', 
     assert.equal(g.burn, false)
   }
 })
+
+test('a token Coingecko lists without a price, liquidity or volume figure is kept, never graded dead and burned', () => {
+  for (const gap of [{ priceUsd: null }, { liquidityUsd: null }, { volume24hUsd: null }, { priceUsd: null, liquidityUsd: null }]) {
+    const g = grade(base, { ...live, priceUsd: 0.000001, ...gap } as any, FLOOR)
+    assert.equal(g.action, 'keep', JSON.stringify(gap))
+    assert.equal(g.burn, false)
+  }
+})
