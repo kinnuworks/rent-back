@@ -64,9 +64,9 @@ export function mapInfo(json: any): InfoRow {
   }
 }
 
-// One budget for all callers of this instance: Coingecko Demo keys allow 30 calls a minute and a monthly credit cap,
-// so no caller, or crowd of callers, can spend more than this through us.
-const PER_MINUTE = 25, PER_DAY = 3000
+// One budget for all callers of this instance. The Demo key has 10,000 credits a month (6,510 left on 15 Dec, to last
+// through judging), so no caller, or crowd of callers, can spend more than this through us.
+const PER_MINUTE = 25, PER_DAY = 600
 let minute = { n: 0, t: 0 }, day = { n: 0, t: 0 }
 export function budget(now = Date.now()) {
   if (now - minute.t > 60_000) minute = { n: 0, t: now }
@@ -76,7 +76,9 @@ export function budget(now = Date.now()) {
   minute.n++; day.n++
 }
 
-// Answers cached per token, so repeat scans and reordered lists cost nothing.
+// Answers cached per token, so repeat scans and reordered lists cost nothing. Grading a dead token needs no
+// fresher price than 15 minutes; honeypot and authority flags change rarely, so a day.
+export const MARKET_TTL = 15 * 60_000, INFO_TTL = 24 * 3_600_000
 const cache = new Map<string, { v: unknown; t: number }>()
 function cached<T>(key: string, ttl: number, now = Date.now()): { hit: boolean; v?: T } {
   const c = cache.get(key)
@@ -97,7 +99,7 @@ export async function market(mints: string[], env = process.env) {
   const out: Record<string, MarketRow> = {}
   const missing: string[] = []
   for (const m of mints) {
-    const c = cached<MarketRow | null>('m:' + m, 60_000)
+    const c = cached<MarketRow | null>('m:' + m, MARKET_TTL)
     if (!c.hit) missing.push(m)
     else if (c.v) out[m] = c.v
   }
@@ -112,7 +114,7 @@ export async function market(mints: string[], env = process.env) {
 }
 
 export async function info(mint: string, env = process.env) {
-  const c = cached<InfoRow>('i:' + mint, 3_600_000)
+  const c = cached<InfoRow>('i:' + mint, INFO_TTL)
   if (c.hit) return c.v!
   const v = mapInfo(await cgGet(`/networks/${SOLANA}/tokens/${mint}/info`, env))
   cache.set('i:' + mint, { v, t: Date.now() })
