@@ -14,3 +14,6 @@ app/skills-lock.json
 evidence/data/wallets-snapshot.json.tmp
 e2e/out/
 __pycache__/
+.env*
+!.env.example
+*.jks

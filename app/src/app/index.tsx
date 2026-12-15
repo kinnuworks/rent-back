@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { address, compileTransaction, type Blockhash } from '@solana/kit'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
@@ -51,10 +51,13 @@ export default function Home() {
   const rpcUrl = rpcFor(network)
   const explorer = (s: string) => `https://solscan.io/tx/${s}${network === 'devnet' ? '?cluster=devnet' : ''}`
 
+  const latest = useRef('')
   const load = useCallback(async (owner: string) => {
+    latest.current = owner
     setBusy('Reading the wallet and Coingecko data…'); setError(null); setSent([]); setExcluded(new Set()); setOffers(null)
     try {
       const r = await gradeWallet(owner, rpcUrl, undefined, network === 'devnet' ? copies ?? {} : undefined)
+      if (owner !== latest.current) return
       setResult(r)
       // tokens with no Coingecko pool may be LP or vault tokens: left out until ticked
       setExcluded(new Set(r.grades.filter((g) => g.optIn).map((g) => g.holding.account)))
@@ -77,7 +80,8 @@ export default function Home() {
 
   const chosen = useMemo(() => (result?.grades ?? []).filter((g) => !excluded.has(g.holding.account)), [result, excluded])
   const totals = useMemo(() => solBack(chosen), [chosen])
-  const mine = !!account && account.address.toString() === target
+  // The button acts only when the result on screen is this connected wallet's own, not a slower earlier load.
+  const mine = !!account && account.address.toString() === target && result?.owner === target
 
   async function getItBack() {
     if (!result || !account) return
@@ -182,7 +186,7 @@ export default function Home() {
       <View className="flex-row gap-2 mb-4">
         <TextInput value={typed} onChangeText={setTyped} placeholder="Look up any wallet address" autoCapitalize="none" autoCorrect={false}
           className="flex-1 border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-900 dark:text-white" placeholderTextColor="#888" />
-        <Pressable onPress={() => typed.trim() && setTarget(typed.trim())} className="bg-gray-900 dark:bg-white px-4 py-3 rounded-xl">
+        <Pressable onPress={() => { const t = typed.trim(); if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t)) setTarget(t); else setError('That is not a Solana wallet address.') }} className="bg-gray-900 dark:bg-white px-4 py-3 rounded-xl">
           <Text className="text-white dark:text-black font-semibold">Check</Text>
         </Pressable>
       </View>

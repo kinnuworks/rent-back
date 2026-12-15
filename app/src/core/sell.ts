@@ -1,6 +1,6 @@
 // Sell a token that is still worth something for SOL through Jupiter, so its account can be closed afterwards.
 // The Coingecko price is the yardstick: the screen warns when the swap pays far less than Coingecko says the tokens are worth.
-import { getBase64Encoder, getTransactionDecoder, type Transaction } from '@solana/kit'
+import { getBase64Encoder, getCompiledTransactionMessageDecoder, getTransactionDecoder, type Transaction } from '@solana/kit'
 import { WSOL_MINT, type Holding } from './grade.ts'
 
 export const JUPITER = 'https://lite-api.jup.ag/swap/v1'
@@ -17,6 +17,29 @@ export function shortfall(outLamports: number, cgLamports: number) {
   return Math.max(0, Math.round((1 - outLamports / cgLamports) * 1000) / 1000)
 }
 
+// Programs a Jupiter sell may call. Anything else means the swap isn't what the screen shows.
+export const SWAP_PROGRAMS = new Set([
+  'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4', // Jupiter aggregator v6
+  'ComputeBudget111111111111111111111111111111',
+  '11111111111111111111111111111111',
+  'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
+  'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
+  'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',
+  'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr',
+])
+
+/** Refuses a swap transaction unless the owner is its only signer and fee payer and it calls only known programs. */
+export function checkSwap(tx: Transaction, owner: string, allowed: Set<string> = SWAP_PROGRAMS) {
+  const m = getCompiledTransactionMessageDecoder().decode(tx.messageBytes) as any
+  const keys: string[] = m.staticAccounts.map(String)
+  if (keys[0] !== owner) throw new Error('swap refused: the fee payer is not your wallet')
+  if (m.header.numSignerAccounts !== 1) throw new Error('swap refused: it asks for a second signer')
+  for (const ix of m.instructions) {
+    const p = keys[ix.programAddressIndex]
+    if (!allowed.has(p)) throw new Error(`swap refused: it calls an unknown program ${p}`)
+  }
+}
+
 export type SellQuote = { outLamports: number; priceImpactPct: number; route: string; tx: Transaction }
 
 export async function sellQuote(h: Holding, owner: string, base = JUPITER): Promise<SellQuote> {
@@ -31,6 +54,7 @@ export async function sellQuote(h: Holding, owner: string, base = JUPITER): Prom
   const swap = await s.json().catch(() => ({}))
   if (!s.ok || !swap.swapTransaction) throw new Error(`swap could not be built: ${swap.error ?? s.status}`)
   const tx = getTransactionDecoder().decode(getBase64Encoder().encode(swap.swapTransaction)) as Transaction
+  checkSwap(tx, owner)
   const route = (quote.routePlan ?? []).map((r: any) => r.swapInfo?.label).filter(Boolean).join(' → ')
   return { outLamports: Number(quote.outAmount), priceImpactPct: Number(quote.priceImpactPct ?? 0), route, tx }
 }
