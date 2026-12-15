@@ -17,3 +17,7 @@ test('live: the proxy returns a history for BONK', async () => {
   const h = await fetchHistory('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263')
   assert.ok(h && h.days > 30 && h.peakUsd >= h.lastUsd)
 })
+
+test('a one-day history says "last day", not "last 1 days"', () => {
+  assert.equal(historyLine({ pool: 'p', dex: null, days: 1, peakUsd: 0.0018, peakAt: '2026-12-15', lastUsd: 0.0018, dropPct: 0 }), 'Coingecko: at its high of $0.0018 (last day)')
+})
