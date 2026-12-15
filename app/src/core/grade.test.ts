@@ -1,0 +1,95 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { grade, solBack, type Holding, type Market } from './grade.ts'
+
+const base: Holding = {
+  account: 'Acc1', mint: 'Mint1', program: 'token', rawAmount: '1000000', uiAmount: 1,
+  decimals: 6, lamports: 2_039_280, space: 165, frozen: false,
+}
+const live: Market = {
+  symbol: 'LIVE', name: 'Live', priceUsd: 2, liquidityUsd: 500_000, volume24hUsd: 90_000,
+  honeypot: 'no', gtScore: 70, freezeAuthority: false, mintAuthority: false,
+}
+const FLOOR = 754_475
+
+test('an empty account is closed and returns its whole deposit', () => {
+  const g = grade({ ...base, rawAmount: '0', uiAmount: 0 }, live, FLOOR)
+  assert.equal(g.action, 'close')
+  assert.equal(g.lamportsBack, 2_039_280)
+  assert.match(g.reasons[0], /empty/i)
+})
+
+test('a live token is kept and trimmed to today\'s rent minimum', () => {
+  const g = grade(base, live, FLOOR)
+  assert.equal(g.action, 'keep')
+  assert.equal(g.lamportsBack, 2_039_280 - FLOOR)
+})
+
+test('a kept account already at the minimum returns nothing', () => {
+  assert.equal(grade({ ...base, lamports: FLOOR }, live, FLOOR).lamportsBack, 0)
+})
+
+test('a token Coingecko has no pool for is closed as unlisted', () => {
+  const g = grade(base, null, FLOOR)
+  assert.equal(g.action, 'close')
+  assert.equal(g.label, 'unlisted')
+  assert.equal(g.burn, true)
+})
+
+test('a honeypot is closed as spam even if it shows a price', () => {
+  const g = grade({ ...base, uiAmount: 1000 }, { ...live, honeypot: 'yes' }, FLOOR)
+  assert.equal(g.action, 'close')
+  assert.equal(g.label, 'spam')
+})
+
+test('under $100 of liquidity is dead', () => {
+  const g = grade(base, { ...live, priceUsd: 0.5, liquidityUsd: 40, volume24hUsd: 0 }, FLOOR)
+  assert.equal(g.action, 'close')
+  assert.equal(g.label, 'dead')
+  assert.match(g.reasons.join(' '), /\$40/)
+})
+
+test('a fading token with real value is offered for sale, never burned', () => {
+  const g = grade({ ...base, uiAmount: 50 }, { ...live, priceUsd: 0.5, liquidityUsd: 3_000, volume24hUsd: 20 }, FLOOR)
+  assert.equal(g.action, 'sell')
+  assert.equal(g.valueUsd, 25)
+  assert.equal(g.burn, false)
+})
+
+test('dust worth cents with no trades today is closed as stale', () => {
+  const g = grade({ ...base, uiAmount: 10 }, { ...live, priceUsd: 0.001, liquidityUsd: 2_000, volume24hUsd: 0 }, FLOOR)
+  assert.equal(g.action, 'close')
+  assert.equal(g.label, 'stale')
+})
+
+test('anything worth a dollar or more is never closed unless it is spam', () => {
+  const g = grade({ ...base, uiAmount: 5 }, { ...live, priceUsd: 1, liquidityUsd: 150, volume24hUsd: 0 }, FLOOR)
+  assert.notEqual(g.action, 'close')
+})
+
+test('a frozen account is skipped with a reason', () => {
+  const g = grade({ ...base, frozen: true }, null, FLOOR)
+  assert.equal(g.action, 'skip')
+  assert.match(g.reasons[0], /frozen/i)
+})
+
+test('wrapped SOL is never trimmed (the instruction does not support it)', () => {
+  const g = grade({ ...base, mint: 'So11111111111111111111111111111111111111112' }, live, FLOOR)
+  assert.equal(g.lamportsBack, 0)
+})
+
+test('solBack totals close and trim apart', () => {
+  const gs = [grade({ ...base, rawAmount: '0', uiAmount: 0 }, live, FLOOR), grade(base, live, FLOOR)]
+  const t = solBack(gs)
+  assert.equal(t.closeLamports, 2_039_280)
+  assert.equal(t.trimLamports, 2_039_280 - FLOOR)
+  assert.equal(t.totalLamports, 2 * 2_039_280 - FLOOR)
+})
+
+test('an account another app can close is never closed, but its extra deposit still comes back', () => {
+  const g = grade({ ...base, rawAmount: '0', uiAmount: 0, closeBlocked: true }, null, FLOOR)
+  assert.equal(g.action, 'keep')
+  assert.equal(g.label, 'locked')
+  assert.equal(g.lamportsBack, 2_039_280 - FLOOR)
+  assert.equal(g.burn, false)
+})
