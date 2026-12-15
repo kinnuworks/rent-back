@@ -52,13 +52,15 @@ export function givePractice(wallet: string, env: Record<string, string | undefi
 
 async function give(wallet: string, set: Copy[], kind: string, env: Record<string, string | undefined>, now: number) {
   if (!env.DEVNET_MINTER_KEY) throw new HttpError(503, 'DEVNET_MINTER_KEY is not set on the server')
+  // Every check that can fail runs before a slot of the hour's budget is spent, so junk requests can't use it up.
+  let owner: Address
+  try { owner = address(wallet) as Address } catch { throw new HttpError(400, 'that is not a valid Solana wallet address') }
+  const minter = await createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(env.DEVNET_MINTER_KEY)))
   const key = kind + wallet
   const last = given.get(key)
   if (last && now - last < 60 * 60_000) throw new HttpError(429, kind ? 'this wallet already got a junk airdrop in the last hour' : 'this wallet already got practice tokens in the last hour')
   practiceBudget(now)
   given.set(key, now) // marked before sending, so parallel calls for one wallet can't all pass
-  const owner = address(wallet) as Address
-  const minter = await createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(env.DEVNET_MINTER_KEY)))
   const rpc = createSolanaRpc(DEVNET)
   const send = sendAndConfirmTransactionFactory({ rpc, rpcSubscriptions: createSolanaRpcSubscriptions(DEVNET_WS) } as any)
   const space = BigInt(getMintSize())

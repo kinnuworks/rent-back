@@ -1,8 +1,8 @@
-import { HttpError, info, parseMints, rateLimit } from '../lib/cg.ts'
+import { HttpError, info, parseMints, rateLimit, clientIp } from '../lib/cg.ts'
 
 export default async function handler(req: any, res: any) {
   try {
-    rateLimit('info:' + String(req.headers['x-forwarded-for'] ?? 'local').split(',')[0], 10)
+    rateLimit('info:' + clientIp(req), 10)
     const mints = parseMints(new URL(req.url, 'http://x').searchParams.get('mints'), 10)
     const out: Record<string, unknown> = {}
     for (const m of mints) out[m] = await info(m)

@@ -1,8 +1,8 @@
-import { HttpError, market, parseMints, rateLimit } from '../lib/cg.ts'
+import { HttpError, market, parseMints, rateLimit, clientIp } from '../lib/cg.ts'
 
 export default async function handler(req: any, res: any) {
   try {
-    rateLimit(String(req.headers['x-forwarded-for'] ?? 'local').split(',')[0])
+    rateLimit(clientIp(req))
     const mints = parseMints(new URL(req.url, 'http://x').searchParams.get('mints'))
     const tokens = await market(mints)
     res.setHeader('cache-control', 's-maxage=900, stale-while-revalidate=3600')

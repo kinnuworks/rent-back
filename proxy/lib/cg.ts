@@ -124,6 +124,14 @@ export async function info(mint: string, env = process.env) {
 
 // A small per-IP limit so nobody can drain the key's monthly credits through us.
 const hits = new Map<string, { n: number; t: number }>()
+// The caller's IP for rate limits. Vercel sets x-real-ip and x-vercel-forwarded-for itself; the first
+// x-forwarded-for value can be anything the caller sends, so it is never used. Locally the last hop stands in.
+export function clientIp(req: { headers: Record<string, unknown> }) {
+  const h = (k: string) => { const v = req.headers[k]; return typeof v === 'string' && v.trim() ? v : undefined }
+  const pick = h('x-real-ip') ?? h('x-vercel-forwarded-for') ?? h('x-forwarded-for')?.split(',').at(-1)
+  return pick?.trim() || 'local'
+}
+
 export function rateLimit(ip: string, perMinute = 30, now = Date.now()) {
   const h = hits.get(ip)
   if (!h || now - h.t > 60_000) { hits.set(ip, { n: 1, t: now }); return }
