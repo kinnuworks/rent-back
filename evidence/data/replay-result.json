@@ -7,13 +7,13 @@
  "skippedBots": 9,
  "failedScans": 0,
  "maxHeld": 150,
- "medianSolBack": 0.021834695,
+ "medianSolBack": 0.0222016775,
  "medianInterval95": [
   0.013434785,
-  0.046668257500000004
+  0.0486424725
  ],
  "medianClose": 0.0149103825,
- "medianTrim": 0.001760885,
+ "medianTrim": 0.0021378875,
  "walletsWithAnyBack": 58,
  "heldTokens": 1399,
  "deadOrSpam": 344,
@@ -24,9 +24,9 @@
   {
    "wallet": "MenuxY5yMzJkeKZTvDTcovjh4fuJHMHhJyjJ5v5LzG6",
    "accounts": 6824,
-   "sol": 12.829181779,
+   "sol": 12.849412943,
    "close": 12.743714312,
-   "trim": 0.085467467,
+   "trim": 0.105698631,
    "optInUnlisted": 0.00203928
   },
   {
@@ -64,17 +64,17 @@
   {
    "wallet": "Cfvo9bdxtQLMwS8g7aopMrNAJFR51aEWak8Q9qVJPhgy",
    "accounts": 224,
-   "sol": 0.43852909,
+   "sol": 0.43983582,
    "close": 0.43651032,
-   "trim": 0.00201877,
+   "trim": 0.0033255,
    "optInUnlisted": 0
   },
   {
    "wallet": "G4F2Ri7NPFhwyfGrgFHArshy5swFGXusz2BzLKo7WHyH",
    "accounts": 2461,
-   "sol": 3.52081559,
+   "sol": 3.52305506,
    "close": 3.48113138,
-   "trim": 0.03968421,
+   "trim": 0.04192368,
    "optInUnlisted": 0
   },
   {
@@ -96,9 +96,9 @@
   {
    "wallet": "B9tZtKUrNReQSEpQneorrdkJkPjQPR3pVnT2VBZ5Aaek",
    "accounts": 56,
-   "sol": 0.10368887,
+   "sol": 0.104973675,
    "close": 0.09513708,
-   "trim": 0.00855179,
+   "trim": 0.009836595,
    "optInUnlisted": 0
   },
   {
@@ -152,9 +152,9 @@
   {
    "wallet": "2GeJdcB2XbjfshihxSwn2YmUbLwizR5yVhLUjhmnmyMQ",
    "accounts": 95,
-   "sol": 0.056106845,
+   "sol": 0.05912537,
    "close": 0.016162115,
-   "trim": 0.03994473,
+   "trim": 0.042963255,
    "optInUnlisted": 0.00151384
   },
   {
@@ -208,25 +208,25 @@
   {
    "wallet": "Bq1pvmrs49ks4DTy7ts5HDGoALaGhC81upSyZ9YttMLu",
    "accounts": 288,
-   "sol": 0.34581865,
+   "sol": 0.34803307,
    "close": 0.274258315,
-   "trim": 0.071560335,
+   "trim": 0.073774755,
    "optInUnlisted": 0
   },
   {
    "wallet": "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E",
    "accounts": 67,
-   "sol": 0.049830475,
+   "sol": 0.05131093,
    "close": 0.008247475,
-   "trim": 0.041583,
+   "trim": 0.043063455,
    "optInUnlisted": 0.00148844
   },
   {
    "wallet": "8StkTM9BXnsWwWcbihCL8pUn9xBePvjQfXHqTkNjuyGD",
    "accounts": 28,
-   "sol": 0.04350604,
+   "sol": 0.047005265,
    "close": 0.042221235,
-   "trim": 0.001284805,
+   "trim": 0.00478403,
    "optInUnlisted": 0.00203928
   },
   {
@@ -272,9 +272,9 @@
   {
    "wallet": "3t9yw79VFTWGHYE9Eg2GYM3MztQkuo6BXtrVVajSRx1d",
    "accounts": 5651,
-   "sol": 9.263016284,
+   "sol": 9.264509264,
    "close": 9.238522385,
-   "trim": 0.024493899,
+   "trim": 0.025986879,
    "optInUnlisted": 0
   },
   {
@@ -312,9 +312,9 @@
   {
    "wallet": "7TmzqsoNVCWcQjthaEiVeo4HmuS1eeaGkRhRhUF9J9c7",
    "accounts": 31,
-   "sol": 0.0199962,
+   "sol": 0.020730165,
    "close": 0.00300228,
-   "trim": 0.01699392,
+   "trim": 0.017727885,
    "optInUnlisted": 0
   },
   {
@@ -336,9 +336,9 @@
   {
    "wallet": "BvBtcyy1ZaebHxM9WtWKyVwr1fJekXBhimCsN2KfyFgx",
    "accounts": 299,
-   "sol": 0.286667968,
+   "sol": 0.287821674,
    "close": 0.126594835,
-   "trim": 0.160073133,
+   "trim": 0.161226839,
    "optInUnlisted": 0
   },
   {
@@ -368,17 +368,17 @@
   {
    "wallet": "8hZ9V8ZCv9MgNwW2XBhvXt2HDnrU19BnjAzbzFJ3XkDq",
    "accounts": 42,
-   "sol": 0.051153465,
+   "sol": 0.051899955,
    "close": 0.0467121,
-   "trim": 0.004441365,
+   "trim": 0.005187855,
    "optInUnlisted": 0
   },
   {
    "wallet": "CHVmucxy99Vi8KhQ8zcLKEga6dnajDjJE5LJ6GQAqhbU",
    "accounts": 154,
-   "sol": 0.213938662,
+   "sol": 0.227148362,
    "close": 0.186001078,
-   "trim": 0.027937584,
+   "trim": 0.041147284,
    "optInUnlisted": 0
   },
   {
@@ -440,17 +440,17 @@
   {
    "wallet": "EMzZbM7T2h9wDKxGAFKhWRmwf1ugKwjNgYYm1Mk1LnhB",
    "accounts": 28,
-   "sol": 0.02707577,
+   "sol": 0.02964538,
    "close": 0.023221355,
-   "trim": 0.003854415,
+   "trim": 0.006424025,
    "optInUnlisted": 0
   },
   {
    "wallet": "EY5UfcjtaaKP16FsGJxb6bH5YfwtvG3fgGdJqpibr6Yr",
    "accounts": 232,
-   "sol": 0.44225034,
+   "sol": 0.44430356,
    "close": 0.430369295,
-   "trim": 0.011881045,
+   "trim": 0.013934265,
    "optInUnlisted": 0
   },
   {

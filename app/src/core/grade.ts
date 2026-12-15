@@ -66,6 +66,7 @@ export function grade(h: Holding, m: Market | null, rentFloorLamports: number): 
   if (h.closeBlocked && (h.rawAmount === '0' || !m || m.honeypot === 'yes' || valueUsd < KEEP_VALUE_USD))
     return out('keep', 'locked', ['Another app holds the right to close this account', trim > 0 ? 'The deposit above today\'s rent minimum still comes back to you' : 'Its deposit is already at today\'s minimum'], trim)
   if (h.rawAmount === '0') return out('close', 'empty', ['Empty account: nothing left in it'], h.lamports)
+  if (!Number.isFinite(h.uiAmount) || h.uiAmount < 0) return out('keep', 'live', ['Its balance could not be read, so Rent Back leaves it alone'], 0)
   // Wrapped SOL is the owner's SOL; the token program can't burn it, and nothing about it is dead.
   if (h.mint === WSOL_MINT) return out('keep', 'live', ['Wrapped SOL: it is your SOL, so Rent Back leaves it alone'], 0)
   if (h.decimals === 0)
@@ -94,6 +95,9 @@ export function grade(h: Holding, m: Market | null, rentFloorLamports: number): 
     if (m.volume24hUsd < 1)
       return out('close', 'stale', ['No trades in the last 24 hours', `Your ${m.symbol} is worth ${usd(valueUsd)}`], h.lamports, true)
   }
+  // Under $1 with a market that still trades: too little to be worth a swap, and not dead, so it stays.
+  if (!(valueUsd >= KEEP_VALUE_USD))
+    return out('keep', 'live', [`Worth ${usd(valueUsd)}: too little to sell, and its market still trades`, trim > 0 ? 'Its deposit is above today\'s rent minimum: the extra comes back, the token stays' : 'Its deposit is already at today\'s minimum'], trim)
   if (m.volume24hUsd < FADING_VOLUME_USD || m.liquidityUsd < DEAD_LIQUIDITY_USD * 10)
     return out('sell', 'fading', [`${usd(m.volume24hUsd)} traded in 24 hours, ${usd(m.liquidityUsd)} of liquidity`, `Your ${m.symbol} is worth ${usd(valueUsd)}: sell while there's a buyer`], h.lamports)
   const why = [`${usd(m.volume24hUsd)} traded in 24 hours`, `Worth ${usd(valueUsd)}`]

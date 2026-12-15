@@ -1,7 +1,7 @@
 // The two lines the home-screen widget shows, kept pure so they can be tested off the phone.
 export type WidgetCounts = { lamportsBack: number; toClose: number; kept: number; spam: number; spamLamports?: number }
 
-export const solText = (l: number) => (l / 1e9).toFixed(l >= 1e8 ? 2 : 3)
+export const solText = (l: number) => (l > 0 && l < 500_000 ? '<0.001' : (l / 1e9).toFixed(l >= 1e8 ? 2 : 3))
 
 export function widgetLines(p: WidgetCounts) {
   if (p.lamportsBack > 0)
