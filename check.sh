@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 # Grading rules (pure, shared by the app and the evidence replay).
-node --test app/src/core/
+node --test app/src/core/ app/src/utils/
 
 # Key proxy: unit tests plus a live call to the real Coingecko API with the key from the key store.
 ./keys.sh env proxy/.env.local COINGECKO_API_KEY >/dev/null 2>&1 || echo "check.sh: COINGECKO_API_KEY not in the key store yet; the live proxy test will fail"
