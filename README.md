@@ -5,7 +5,7 @@ Rent Back is an Android app for Solana phones. It grades every token in your wal
 Every token account on Solana holds a SOL deposit (Solana calls it rent). Wallets that have traded memecoins or caught airdrops hold dozens of these accounts: a few live tokens, plus dead ones, spam and empty accounts. Rent Back reads them all and sorts each token:
 
 - **Close**: empty, spam (Coingecko flags it as a honeypot), dead (under $100 of liquidity left) or listed on no DEX at all. The token is burned, the account closed, the whole deposit comes back.
-- **Sell first**: still worth something. Sell it in your wallet, then close it here. Rent Back never burns a token worth a dollar or more.
+- **Sell first**: still worth a dollar or more. Rent Back gets a Jupiter quote for each one and sets it against the Coingecko price. A swap that pays more than 15% under that price is left out unless you tick it. You approve the sells once, and the emptied accounts move to Close. Rent Back never burns a token worth a dollar or more.
 - **Keep**: alive. The token stays, and the part of its deposit above today's lower rent minimum comes back (Solana cut rent in September 2026; the Token Program's new WithdrawExcessLamports instruction returns the difference without closing the account).
 
 One approval in your wallet sends the whole cleanup.
@@ -26,6 +26,7 @@ All market data comes from Coingecko's onchain API, called through a small proxy
 - Mobile Wallet Adapter connects the wallet and signs the cleanup: every batch goes to the wallet in one `signAndSendTransactions` request ([app/src/app/index.tsx](app/src/app/index.tsx)).
 - The transactions burn and close accounts and call WithdrawExcessLamports on the Token and Token-2022 programs, packed under Solana's 1,232-byte limit and checked by simulation ([app/src/core/plan.ts](app/src/core/plan.ts)).
 - A home-screen widget shows how much SOL is waiting and refreshes every 30 minutes ([app/src/widget](app/src/widget)).
+- When that refresh finds new spam or unlisted tokens in your own wallet, it posts a lock-screen alert naming them ([app/src/core/alert.ts](app/src/core/alert.ts)).
 
 ## Setup
 
@@ -41,4 +42,7 @@ Tests: `./check.sh` runs the grading rules, live mainnet simulations of the clea
 
 ## What doesn't work yet
 
-Being written as the build goes on.
+- Sells go through Jupiter on mainnet only. Jupiter has no devnet, so practice mode covers closing and trimming but not selling.
+- The widget and the spam alert refresh at most every 30 minutes, on Android's schedule, not the moment a token lands.
+- WithdrawExcessLamports doesn't work on wrapped SOL accounts, so those are never trimmed.
+- Accounts whose close authority belongs to another address (often a trading bot) can't be closed by you. Rent Back only trims those.
