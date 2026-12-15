@@ -25,6 +25,36 @@ One approval in your wallet sends the whole cleanup.
 - Coingecko data as the app gets it, through our proxy: [BONK on /api/market](https://rent-back-proxy.vercel.app/api/market?mints=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263).
 - Every check: `./check.sh` (grading rules, mainnet simulations of the cleanup transactions, the proxy against the live Coingecko API, the devnet practice flow, a Seeker Genesis Token holder on mainnet).
 
+## Evidence
+
+> Evidence, stated plainly: no real users yet; it was built for this hackathon. Instead: a back-test on 60 Solana trader wallets with Coingecko onchain data against the wallets' own state and CoinGecko Research's failed-token rate, test transactions from wallets we control on devnet, and our own break test of the cleanup (tests that try to make it burn a live token or overrun a transaction). Each one reruns from the repo with one command.
+
+**Claim:** Rent Back returns SOL from a typical active trader wallet.
+- Evidence type: Back-test on public data (Solana mainnet token accounts and Coingecko onchain token data, 15 Dec 2026), not real users.
+- Data: 60 wallets taken from the trade lists of the 20 trending Solana pools on Coingecko (3 per pool, seed 20261215; 9 bot wallets holding over 150 tokens skipped; 0 failed scans). Snapshot [evidence/data/wallets-snapshot.json](evidence/data/wallets-snapshot.json), SHA-256 f7af6c31…3dc732. Baseline: the wallet's own state, 0 SOL back without a cleanup.
+- Result: median 0.0218 SOL per wallet (95% interval 0.0134 to 0.0467). Of that, 0.0149 comes from closing accounts and 0.0018 from trimming tokens you keep (medians). 58 of the 60 wallets get something back.
+- Rerun: `node --env-file=proxy/.env.local evidence/replay.ts` at commit d61d417 (reuses the snapshot, no API calls). Limits: one day's snapshot, prices at that moment; tokens no exchange lists are opt-in in the app, so they are left out of the median.
+
+**Claim:** about a quarter of the tokens active traders still hold are dead, unlisted or spam.
+- Evidence type: Back-test on public data (same snapshot), not real users.
+- Data: 1,399 tokens with a balance in the same 60 wallets. Baseline: CoinGecko Research, [53.2% of tokens tracked on GeckoTerminal have failed](https://www.coingecko.com/research/publications/how-many-cryptocurrencies-failed) (Jan 2026).
+- Result: 344 of 1,399, 24.6% (95% interval 22.4% to 26.9%), graded by the app's own code.
+- Rerun: same command and commit. Limits: this counts tokens still sitting in active wallets, not every token ever launched, so it is lower than the base rate.
+
+**Claim:** a cleanup signed in a real wallet lands on a real cluster.
+- Evidence type: Test transactions from wallets we control (addresses listed), not real users.
+- System: Solana devnet, Solana Mobile's Fake Wallet through Mobile Wallet Adapter, wallet 2W1mTWGXjY2FHaF9Zmf4JB7fFWzzpjYtJuVsDrkTUCwS (ours), 1 transaction on 15 Dec 2026.
+- Result: [finalized with no error](https://explorer.solana.com/tx/5Es2q82r5n7hPwqtWSRJy8PqcUGc5TQ6YoXBK5Za3aAA4omtNSWVYC72xJtxqvtCJ986WLohrVHnd33QGeVqV9ZD?cluster=devnet): closeAccount, burnChecked, closeAccount; the wallet's SOL went up by 0.00150395 after the 5,000-lamport fee.
+- Rerun: install the APK, tap Practice on devnet, Send me practice tokens, then Get … SOL back. Limits: devnet; the mainnet transactions are checked by simulation in `./check.sh`, not sent.
+
+**Claim:** the cleanup can't be pushed into burning something valuable or into a transaction too big to send.
+- Evidence type: Our own break test (we tried to make it fail), not real users.
+- What we tried: 8 cases in `./check.sh`: a token worth $1 or more, a honeypot that shows a price, an NFT or Seeker Genesis Token with no pool, an account another app can close, trimming wrapped SOL, a wallet with over 200 accounts (every batch simulated on mainnet), a swap built for someone else, and a swap that calls an unknown program.
+- Result: 8 of 8 held. Testing on the phone found four bugs, all fixed on 15 Dec: a held Seeker Genesis Token showed as "can't touch" instead of being named, the alert said "0.000 SOL", sent links showed raw bytes, and a newly connected wallet showed the previous wallet's practice tokens.
+- Rerun: `./check.sh`. Limits: these are our own cases; a wallet may hold Token-2022 extensions we didn't try.
+
+Limits, in numbers: zero real users; a 60-wallet sample from one day (interval 0.0134 to 0.0467 SOL); one devnet transaction. The next real test is a forward run: the same 60 wallets re-read in a week. If their median falls under 0.01 SOL, the claim that a typical wallet has SOL waiting no longer holds.
+
 ## How Coingecko API is used
 
 All market data comes from Coingecko's onchain API, called through a small proxy so no key ships in the app ([proxy/lib/cg.ts](proxy/lib/cg.ts)):
