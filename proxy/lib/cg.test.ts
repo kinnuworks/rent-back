@@ -37,3 +37,8 @@ test('a missing price, liquidity or volume stays missing (null), never becomes 0
   assert.equal(rows.M1.liquidityUsd, null)
   assert.equal(rows.M1.volume24hUsd, null)
 })
+
+test('a price or volume that is not a number or numeric string (like [] or {}) is missing, never 0 (bug check note)', () => {
+  const rows = mapMulti({ data: [{ attributes: { address: 'M2', symbol: 'X', name: 'X', image_url: null, price_usd: [], total_reserve_in_usd: {}, volume_usd: { h24: true } } }] })
+  assert.equal(rows.M2.priceUsd, null); assert.equal(rows.M2.liquidityUsd, null); assert.equal(rows.M2.volume24hUsd, null)
+})
