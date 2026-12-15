@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { formatError } from '../utils/format-error'
 import { gradeWallet } from '../core/run.ts'
 import { PROXY_URL, solUsd } from '../core/market.ts'
+import { resolveLookup } from '../core/lookup.ts'
 import { coingeckoLamports, sellQuote, shortfall, WARN_SHORTFALL, type SellQuote } from '../core/sell.ts'
 import { rpcFor, useNetwork } from '../core/network.tsx'
 import { deadShare, solBack, type Grade } from '../core/grade.ts'
@@ -45,6 +46,7 @@ export default function Home() {
   const { wallet: linked } = useLocalSearchParams<{ wallet?: string }>()
   useEffect(() => { if (linked && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(linked)) setTarget(linked) }, [linked])
   const [typed, setTyped] = useState('')
+  const [named, setNamed] = useState<{ address: string; name: string } | null>(null)
   const [result, setResult] = useState<Result | null>(null)
   const [excluded, setExcluded] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState<string | null>(null)
@@ -198,7 +200,7 @@ export default function Home() {
   for (const g of result?.grades ?? []) mintCount.set(g.holding.mint, (mintCount.get(g.holding.mint) ?? 0) + 1)
 
   const insets = useSafeAreaInsets()
-  const meta = network === 'devnet' && !copies ? null : `${network === 'devnet' ? 'Practice wallet on devnet' : target === SAMPLE ? 'Sample: a busy public trader wallet, read-only' : mine ? 'Your wallet' : 'Read-only'} · ${short(target)}`
+  const meta = network === 'devnet' && !copies ? null : `${network === 'devnet' ? 'Practice wallet on devnet' : target === SAMPLE ? 'Sample: a busy public trader wallet, read-only' : mine ? 'Your wallet' : named?.address === target ? `${named.name}, read-only` : 'Read-only'} · ${short(target)}`
   const onCount = (items: Grade[]) => items.filter((g) => !excluded.has(g.holding.account)).length
   const dead = result ? deadShare(result.grades) : null
 
@@ -310,9 +312,9 @@ export default function Home() {
       ) : null}
 
       <View className="flex-row gap-2 mt-3">
-        <TextInput value={typed} onChangeText={setTyped} placeholder="Look up any wallet address" autoCapitalize="none" autoCorrect={false}
+        <TextInput value={typed} onChangeText={setTyped} placeholder="Look up any wallet or .skr name" autoCapitalize="none" autoCorrect={false}
           className="flex-1 h-11 bg-card border border-field rounded-xl px-3.5 font-body text-[15px] text-ink" placeholderTextColor="#8e8e93" />
-        <Chip onPress={() => { const t = typed.trim() || target; if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t)) setError('That is not a Solana wallet address.'); else if (t === target) void load(t); else setTarget(t) }} label="Check" />
+        <Chip onPress={() => { const t = typed.trim(); if (!t) { void load(target); return } setError(null); resolveLookup(t).then(({ address, name }) => { setNamed(name ? { address, name } : null); if (address === target) void load(address); else setTarget(address) }, (e) => setError(formatError(e))) }} label="Check" />
       </View>
 
       {result && !busy ? (
