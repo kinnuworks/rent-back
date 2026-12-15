@@ -38,8 +38,8 @@ One approval in your wallet sends the whole cleanup.
 **Claim:** Rent Back returns SOL from a typical active trader wallet.
 - Evidence type: Back-test on public data (Solana mainnet token accounts and Coingecko onchain token data, 15 Dec 2026), not real users.
 - Data: 60 wallets taken from the trade lists of the 20 trending Solana pools on Coingecko (3 per pool, seed 20261215; 9 bot wallets holding over 150 tokens skipped; 0 failed scans). Snapshot [evidence/data/wallets-snapshot.json](evidence/data/wallets-snapshot.json), SHA-256 f7af6c31…3dc732. Baseline: the wallet's own state, 0 SOL back without a cleanup.
-- Result: median 0.0218 SOL per wallet (95% interval 0.0134 to 0.0467). Of that, 0.0149 comes from closing accounts and 0.0018 from trimming tokens you keep (medians). 58 of the 60 wallets get something back.
-- Rerun: `node --env-file=proxy/.env.local evidence/replay.ts` at commit d61d417 (reuses the snapshot, no API calls). Limits: one day's snapshot, prices at that moment; tokens no exchange lists are opt-in in the app, so they are left out of the median.
+- Result: median 0.0222 SOL per wallet (95% interval 0.0134 to 0.0486). Of that, 0.0149 comes from closing accounts and 0.0021 from trimming tokens you keep (medians). 58 of the 60 wallets get something back.
+- Rerun: `node --env-file=proxy/.env.local evidence/replay.ts` at commit 10112df (reuses the snapshot, no API calls; the first run, at d61d417, gave 0.0218 before dust with a live market was moved from Sell first to Keep). Limits: one day's snapshot, prices at that moment; tokens no exchange lists are opt-in in the app, so they are left out of the median.
 
 **Claim:** about a quarter of the tokens active traders still hold are dead, unlisted or spam.
 - Evidence type: Back-test on public data (same snapshot), not real users.
@@ -59,7 +59,7 @@ One approval in your wallet sends the whole cleanup.
 - Result: 27 of 27 hold. Seven of them were added after two bug checks by a separate tester, in a fresh clone, got a plain 5 SOL transfer and then an owner-paid token account for another wallet past the swap guard; the guard now accepts only Jupiter's own bookkeeping around the swap (fixed 15 Dec). Eleven more came from a security review on 15 Dec: a token with no Coingecko price was read as $0 and could be burned (now kept), and the guard now also reads the swap's lookup tables and checks the Jupiter route against the quote on screen. A third bug check found wrapped SOL with no Coingecko row graded as a burn, which the token program would refuse; it is now kept (fixed 15 Dec). Testing on the phone found four more bugs, all fixed on 15 Dec: a held Seeker Genesis Token showed as "can't touch" instead of being named, the alert said "0.000 SOL", sent links showed raw bytes, and a newly connected wallet showed the previous wallet's practice tokens.
 - Rerun: `./check.sh`. Limits: these are our own cases; a wallet may hold Token-2022 extensions we didn't try.
 
-Limits, in numbers: zero real users; a 60-wallet sample from one day (interval 0.0134 to 0.0467 SOL); one devnet transaction. The next real test is a forward run: the same 60 wallets re-read in a week. If their median falls under 0.01 SOL, the claim that a typical wallet has SOL waiting no longer holds.
+Limits, in numbers: zero real users; a 60-wallet sample from one day (interval 0.0134 to 0.0486 SOL); one devnet transaction. The next real test is a forward run: the same 60 wallets re-read in a week. If their median falls under 0.01 SOL, the claim that a typical wallet has SOL waiting no longer holds.
 
 ## How Coingecko API is used
 
