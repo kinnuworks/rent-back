@@ -162,3 +162,18 @@ test('wrapped SOL that holds SOL is kept and never burned, with or without a Coi
     assert.equal(g.burn, false)
   }
 })
+
+test('a token worth under $1 whose market still trades is kept, never sent to Sell first (bug check at 2c56e3e)', () => {
+  const dust = { ...base, uiAmount: 1000, rawAmount: '1000' }
+  for (const priceUsd of [0.0005, 0]) {
+    const g = grade(dust, { ...live, priceUsd, liquidityUsd: 500, volume24hUsd: 50 }, FLOOR)
+    assert.equal(g.action, 'keep', String(priceUsd)); assert.equal(g.burn, false)
+  }
+})
+
+test('a balance that reads as NaN or negative is kept and never burned (bug check at 2c56e3e)', () => {
+  for (const uiAmount of [NaN, -5]) {
+    const g = grade({ ...base, uiAmount, rawAmount: '1000' }, { ...live, priceUsd: 0.0005, liquidityUsd: 20, volume24hUsd: 0 }, FLOOR)
+    assert.equal(g.action, 'keep', String(uiAmount)); assert.equal(g.burn, false)
+  }
+})

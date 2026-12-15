@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { widgetLines } from './widget-text.ts'
+import { solText, widgetLines } from './widget-text.ts'
 
 test('the widget leads with the SOL that will come back', () => {
   assert.deepEqual(widgetLines({ lamportsBack: 300_000_000, toClose: 115, kept: 113, spam: 0, spamLamports: 0 }),
@@ -20,4 +20,9 @@ test('spam is still counted next to SOL that comes back', () => {
 
 test('an all-clean wallet says it plainly', () => {
   assert.deepEqual(widgetLines({ lamportsBack: 0, toClose: 0, kept: 3, spam: 0, spamLamports: 0 }), { headline: 'All clean', detail: '3 kept' })
+})
+
+test('a few hundred lamports never read as "0.000 SOL" (bug check note)', () => {
+  assert.equal(solText(400), '<0.001')
+  assert.equal(solText(99_999_999), '0.100')
 })

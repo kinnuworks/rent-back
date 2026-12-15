@@ -28,3 +28,10 @@ test('a proxy answer that is not a wallet address is rejected, never read', asyn
     await assert.rejects(resolveLookup('alice.skr', `http://127.0.0.1:${port}`), /Could not look up/)
   } finally { srv.close() }
 })
+
+test('an address-length typo (an "l" or "0") is called an invalid address, not looked up as a .skr name (bug check note)', () => {
+  assert.equal(parseLookup('3iQrz4D75VyXTEEJPXQcXha114D9wcTJKJ7aHuVM1Fyl'), null)
+})
+test('the error for an address-length typo says it is not a wallet address', async () => {
+  await assert.rejects(resolveLookup('3iQrz4D75VyXTEEJPXQcXha114D9wcTJKJ7aHuVM1Fyl'), /not a valid wallet address/)
+})
