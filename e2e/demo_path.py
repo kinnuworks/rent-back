@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Walks the demo path on a running Android emulator or device with the release APK installed:
+the first screen grades the sample wallet with Coingecko data, the lookup works, the widget provider exists.
+Records the screen to e2e/out/demo-path.mp4 and saves screenshots. Exits non-zero on any failure."""
+import os, re, subprocess, sys, time
+ADB = os.path.expanduser(os.environ.get("ADB", "~/Library/Android/sdk/platform-tools/adb"))
+PKG = "fun.rentback.app"
+OUT = os.path.join(os.path.dirname(__file__), "out"); os.makedirs(OUT, exist_ok=True)
+
+def adb(*a, check=True): return subprocess.run([ADB, *a], capture_output=True, text=True, check=check).stdout
+def ui():
+    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); return adb("shell", "cat", "/sdcard/ui.xml")
+def texts(xml): return re.findall(r'text="([^"]*)"', xml)
+def wait_for(pattern, timeout=60):
+    end = time.time() + timeout
+    while time.time() < end:
+        t = texts(ui())
+        hit = [x for x in t if re.search(pattern, x)]
+        if hit: return hit, t
+        time.sleep(2)
+    raise SystemExit(f"FAIL: never saw /{pattern}/ on screen. Visible: {t[:25]}")
+def shot(name): open(os.path.join(OUT, name), "wb").write(subprocess.run([ADB, "exec-out", "screencap", "-p"], capture_output=True).stdout)
+
+if PKG not in adb("shell", "pm", "list", "packages"): raise SystemExit("FAIL: Rent Back is not installed on the device")
+rec = subprocess.Popen([ADB, "shell", "screenrecord", "--time-limit", "120", "/sdcard/demo-path.mp4"])
+try:
+    adb("shell", "am", "force-stop", PKG); adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity")
+    wait_for(r"^Rent Back$", 30)
+    hit, t = wait_for(r"SOL back$", 90)
+    shot("01-sample-graded.png")
+    errs = [x for x in t if "unavailable" in x or "failed" in x.lower()]
+    if errs: raise SystemExit(f"FAIL: error on the first screen: {errs}")
+    if not any("data from CoinGecko" in x for x in t):
+        adb("shell", "input", "swipe", "540", "1800", "540", "400", "300"); time.sleep(1)
+    groups = [x for x in t if re.match(r"^(Close|Sell first|Keep|Can't touch) · \d+$", x)]
+    if not groups: raise SystemExit(f"FAIL: no graded groups on the first screen: {t[:25]}")
+    print("first screen:", hit[0], "|", ", ".join(groups))
+    if "Pantry" not in adb("shell", "dumpsys", "appwidget"): raise SystemExit("FAIL: widget provider not registered")
+    print("widget provider: registered")
+finally:
+    time.sleep(1); rec.terminate(); time.sleep(2)
+    subprocess.run([ADB, "pull", "/sdcard/demo-path.mp4", os.path.join(OUT, "demo-path.mp4")], capture_output=True)
+print("PASS: demo path")

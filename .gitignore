@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+app/android/
+app/ios/
+app/.claude/
+.vercel/
+*.apk
+*.keystore
+.DS_Store
+app/.agents/
+app/skills-lock.json
+evidence/data/wallets-snapshot.json.tmp
+e2e/out/
