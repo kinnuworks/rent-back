@@ -14,6 +14,7 @@ import { rpc } from '../core/scan.ts'
 import { requestWidgetUpdate } from 'react-native-android-widget'
 import { PantryWidget } from '../widget/PantryWidget.tsx'
 import { loadPantry, savePantry, summarize } from '../widget/pantry.ts'
+import { askToAlert } from '../widget/notify.ts'
 
 // A busy public wallet, read-only, so the first screen shows real graded data before anyone connects.
 const SAMPLE = '3iQrz4D75VyXTEEJPXQcXha114D9wcTJKJ7aHuVM1Fyp'
@@ -64,7 +65,7 @@ export default function Home() {
   }, [rpcUrl, network, copies, account])
 
   useEffect(() => { if (network === 'mainnet' || copies) void load(target) }, [target, load, network, copies])
-  useEffect(() => { if (account) setTarget(account.address.toString()) }, [account])
+  useEffect(() => { if (account) { setTarget(account.address.toString()); void askToAlert().catch(() => {}) } }, [account])
 
   const chosen = useMemo(() => (result?.grades ?? []).filter((g) => !excluded.has(g.holding.account)), [result, excluded])
   const totals = useMemo(() => solBack(chosen), [chosen])
