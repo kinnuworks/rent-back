@@ -9,6 +9,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@solana-mobile/skr-domain": "^1.2.0",
     "@solana-program/system": "latest",
     "@solana-program/token": "^0.18.0",
     "@solana/kit": "^8.4.0"
