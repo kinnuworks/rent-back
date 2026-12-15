@@ -137,10 +137,19 @@ test('a token whose price comes back unreadable is kept, never sold or burned', 
   }
 })
 
-test('a token Coingecko lists without a price, liquidity or volume figure is kept, never graded dead and burned', () => {
-  for (const gap of [{ priceUsd: null }, { liquidityUsd: null }, { volume24hUsd: null }, { priceUsd: null, liquidityUsd: null }]) {
-    const g = grade(base, { ...live, priceUsd: 0.000001, ...gap } as any, FLOOR)
-    assert.equal(g.action, 'keep', JSON.stringify(gap))
-    assert.equal(g.burn, false)
-  }
+test('with no Coingecko price, the pool size caps what the tokens could fetch: under $1 closes, $1 to $100 waits for a tick, more is kept', () => {
+  const at = (liquidityUsd: number | null) => grade(base, { ...live, priceUsd: null, liquidityUsd, volume24hUsd: 0 } as any, FLOOR)
+  for (const liq of [null, 100, 4006]) { const g = at(liq); assert.equal(g.action, 'keep', String(liq)); assert.equal(g.burn, false) }
+  const tiny = at(0.44)
+  assert.equal(tiny.action, 'close'); assert.equal(tiny.label, 'dead'); assert.ok(!tiny.optIn)
+  const small = at(50)
+  assert.equal(small.action, 'close'); assert.equal(small.optIn, true)
+  assert.match(small.reasons.join(' '), /no price/i)
+})
+
+test('with a known price, a missing pool or volume figure counts as none (Coingecko leaves them out when nothing trades)', () => {
+  const g = grade(base, { ...live, priceUsd: 0.000001, liquidityUsd: null } as any, FLOOR)
+  assert.equal(g.action, 'close'); assert.equal(g.label, 'dead')
+  const v = grade(base, { ...live, priceUsd: 0.000001, volume24hUsd: null } as any, FLOOR)
+  assert.equal(v.action, 'close'); assert.equal(v.label, 'stale')
 })
