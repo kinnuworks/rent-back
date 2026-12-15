@@ -10,11 +10,13 @@ type Info = { honeypot: 'yes' | 'no' | 'unknown'; gtScore: number | null; mintAu
 export type MarketWithImage = Market & { imageUrl: string | null }
 
 export async function marketFor(holdings: Holding[], proxy = PROXY_URL): Promise<Record<string, MarketWithImage>> {
-  const mints = [...new Set(holdings.filter((h) => h.rawAmount !== '0').map((h) => h.mint))]
+  // Every mint gets a name and logo, empty accounts included; the honeypot checks are spent only on tokens still held.
+  const mints = [...new Set(holdings.map((h) => h.mint))]
+  const held = new Set(holdings.filter((h) => h.rawAmount !== '0').map((h) => h.mint))
   const rows: Record<string, Row> = {}
   for (let i = 0; i < mints.length; i += 90) Object.assign(rows, await getFrom(proxy, `/api/market?mints=${mints.slice(i, i + 90).join(',')}`))
   // The honeypot and authority checks cost one call per token, so they run on the tokens that show a price.
-  const priced = mints.filter((m) => rows[m] && rows[m].priceUsd > 0).slice(0, 30)
+  const priced = mints.filter((m) => held.has(m) && rows[m] && rows[m].priceUsd > 0).slice(0, 30)
   const infos: Record<string, Info> = {}
   for (let i = 0; i < priced.length; i += 10) Object.assign(infos, await getFrom(proxy, `/api/info?mints=${priced.slice(i, i + 10).join(',')}`))
   const out: Record<string, MarketWithImage> = {}
