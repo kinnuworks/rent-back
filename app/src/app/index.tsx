@@ -205,16 +205,19 @@ export default function Home() {
       {result && !busy ? (
         <View>
           <View className="rounded-2xl bg-gray-100 dark:bg-gray-900 p-4 mb-4">
-            <Text testID="total" className="text-4xl font-extrabold text-gray-900 dark:text-white">{sol(totals.totalLamports)} SOL back</Text>
-            {usd ? <Text className="text-gray-600 dark:text-gray-300">about ${((totals.totalLamports / 1e9) * usd).toFixed(2)} at Coingecko's SOL price</Text> : null}
-            <Text className="text-gray-600 dark:text-gray-300 mt-1">
+            {totals.totalLamports === 0 ? (
+              <Text testID="nothing-back" className="text-2xl font-bold text-gray-900 dark:text-white">Nothing to take back here: no dead, spam or empty token accounts in this wallet.</Text>
+            ) : null}
+            {totals.totalLamports > 0 ? <Text testID="total" className="text-4xl font-extrabold text-gray-900 dark:text-white">{sol(totals.totalLamports)} SOL back</Text> : null}
+            {usd && totals.totalLamports > 0 ? <Text className="text-gray-600 dark:text-gray-300">about ${((totals.totalLamports / 1e9) * usd).toFixed(2)} at Coingecko's SOL price</Text> : null}
+            {totals.totalLamports > 0 ? <Text className="text-gray-600 dark:text-gray-300 mt-1">
               {(() => {
                 const closing = groups[0].items.filter((g) => !excluded.has(g.holding.account))
                 const empty = closing.filter((g) => g.label === 'empty').length
                 const close = `${sol(totals.closeLamports)} from closing ${closing.length} account${closing.length === 1 ? '' : 's'}${empty ? ` (${empty} already empty)` : ''}`
                 return totals.trimLamports > 0 ? `${close} · ${sol(totals.trimLamports)} from tokens you keep, whose deposits are above today's rent` : close
               })()}
-            </Text>
+            </Text> : null}
             {(() => { const d = deadShare(result.grades); return d.held ? <Text testID="dead-share" className="text-gray-600 dark:text-gray-300 mt-1">{d.dead} of the {d.held} tokens it still holds are dead, unlisted or spam</Text> : null })()}
             {mine && totals.totalLamports > 0 ? (
               <Pressable testID="get-back" onPress={() => void getItBack()} className="bg-green-600 mt-3 px-4 py-3 rounded-xl items-center">
