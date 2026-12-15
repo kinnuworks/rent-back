@@ -1,5 +1,7 @@
 # Rent Back
 
+![Rent Back: dead tokens out, SOL back](docs/img/hero.png)
+
 Rent Back is an Android app for Solana phones. It grades every token in your wallet with Coingecko data and gets back the SOL locked in the accounts you no longer need.
 
 Every token account on Solana holds a SOL deposit (Solana calls it rent). Wallets that have traded memecoins or caught airdrops hold dozens of these accounts: a few live tokens, plus dead ones, spam and empty accounts. Rent Back reads them all and sorts each token:
@@ -13,6 +15,7 @@ One approval in your wallet sends the whole cleanup.
 **APK:** [latest release](https://github.com/kinnuworks/rent-back/releases/latest). **Try it in 30 seconds:** install the APK, open it, and the first screen shows a real public wallet already graded. Tap **Practice on devnet**, connect any devnet wallet (Solana Mobile's Fake Wallet works), tap **Send me practice tokens**, then **Get … SOL back** and approve.
 
 <p>
+<img src="docs/img/core-loop.gif" width="260" alt="Opening the app: a public trader wallet is read and graded with Coingecko data, then the Close list scrolls">
 <img src="docs/img/sample-graded.png" width="260" alt="A public trader wallet graded: SOL back, then Close, Sell first and Keep">
 <img src="docs/img/practice-graded.png" width="260" alt="Practice mode on devnet: four practice tokens graded from Coingecko data">
 <img src="docs/img/widget.png" width="260" alt="The home-screen widget showing the SOL waiting in a wallet">
