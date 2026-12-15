@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { market, budget, HttpError, _resetForTests } from './cg.ts'
+import { market, budget, HttpError, _resetForTests, PER_MINUTE } from './cg.ts'
 
 const A = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'
 const B = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'
@@ -28,7 +28,7 @@ test('market answers are cached per token, including tokens Coingecko does not k
 
 test('a global per-minute budget stops a flood of uncached calls with a clear error', () => {
   _resetForTests()
-  for (let i = 0; i < 25; i++) budget(1000)
+  for (let i = 0; i < PER_MINUTE; i++) budget(1000)
   assert.throws(() => budget(1000), (e: any) => e instanceof HttpError && e.status === 503)
   budget(1000 + 61_000)
 })
