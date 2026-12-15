@@ -24,7 +24,8 @@ def shot(name): open(os.path.join(OUT, name), "wb").write(subprocess.run([ADB, "
 if PKG not in adb("shell", "pm", "list", "packages"): raise SystemExit("FAIL: Rent Back is not installed on the device")
 rec = subprocess.Popen([ADB, "shell", "screenrecord", "--time-limit", "120", "/sdcard/demo-path.mp4"])
 try:
-    adb("shell", "am", "force-stop", PKG); adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity")
+    # Start from what a judge sees on a fresh install: no wallet connected, no saved state from earlier runs.
+    adb("shell", "pm", "clear", PKG); adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity")
     wait_for(r"^Rent Back$", 30)
     hit, t = wait_for(r"SOL back$", 90)
     shot("01-sample-graded.png")
