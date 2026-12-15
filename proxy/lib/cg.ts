@@ -33,7 +33,7 @@ export type MarketRow = {
 }
 
 // A figure Coingecko leaves out stays null: the app keeps a token it can't value, never reads a gap as $0 and burns it.
-const num = (v: unknown) => { if (v == null || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null }
+const num = (v: unknown) => { if (typeof v !== 'number' && (typeof v !== 'string' || v.trim() === '')) return null; const n = Number(v); return Number.isFinite(n) ? n : null }
 
 export function mapMulti(json: any): Record<string, MarketRow> {
   const out: Record<string, MarketRow> = {}
