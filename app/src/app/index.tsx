@@ -378,7 +378,7 @@ function Tile({ color, n, label }: { color: string; n: number; label: string }) 
     <View className="flex-1 rounded-2xl bg-card px-3 py-2.5">
       <View className="w-[22px] h-[22px] rounded-full mb-1.5" style={{ backgroundColor: color }} />
       <Text className="font-head text-[22px] leading-7 text-ink">{n}</Text>
-      <Text numberOfLines={1} className="font-body text-[13px] text-ink-2">{label}</Text>
+      <Text numberOfLines={2} className="font-body text-[13px] leading-[17px] text-ink-2">{label}</Text>
     </View>
   )
 }
