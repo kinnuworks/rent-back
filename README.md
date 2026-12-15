@@ -8,7 +8,7 @@ Every token account on Solana holds a SOL deposit (Solana calls it rent). Wallet
 
 - **Close**: empty, spam (Coingecko flags it as a honeypot), dead (under $100 of liquidity left) or listed on no DEX at all. The token is burned, the account closed, the whole deposit comes back.
 - **Sell first**: still worth a dollar or more. Rent Back gets a Jupiter quote for each one and sets it against the Coingecko price. A swap that pays more than 15% under that price is left out unless you tick it. You approve the sells once, and the emptied accounts move to Close. Rent Back never burns a token worth a dollar or more, unless Coingecko flags it as a honeypot (a token nobody can sell, so its price means nothing).
-- **Keep**: alive. The token stays, and the part of its deposit above today's lower rent minimum comes back (Solana cut rent in September 2026; the Token Program's new WithdrawExcessLamports instruction returns the difference without closing the account).
+- **Keep**: alive. The token stays, and the part of its deposit above today's lower rent minimum comes back (Solana cut rent in September 2026 under [SIMD-0437](https://docs.raydium.io/solana-fundamentals/rent-and-reclaimable-rent); the Token Program's new [WithdrawExcessLamports](https://solana.com/docs/tokens/advanced/withdraw-excess-lamports) instruction returns the difference without closing the account).
 
 One approval in your wallet sends the whole cleanup.
 

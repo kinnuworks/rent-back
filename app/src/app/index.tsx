@@ -246,9 +246,9 @@ export default function Home() {
               {/* Count tiles, like Big Mail's inbox counters: the same numbers as the group headers and the line above. */}
               {groups[0].items.length || groups[2].items.length ? (
                 <View className="flex-row gap-2 mt-4">
-                  <Tile color="#ff453a" n={onCount(groups[0].items)} label={TITLES.close} />
-                  <Tile color="#30d158" n={onCount(groups[2].items)} label={TITLES.keep} />
-                  {dead && dead.held ? <Tile color="#ff9f0a" n={dead.dead} label={`dead of ${dead.held} held`} /> : null}
+                  <Tile color="#ff453a" n={onCount(groups[0].items)} label="accounts to close" />
+                  <Tile color="#30d158" n={onCount(groups[2].items)} label="accounts kept" />
+                  {dead && dead.held ? <Tile color="#ff9f0a" n={dead.dead} label={`of ${dead.held} tokens dead`} /> : null}
                 </View>
               ) : null}
               {mine && totals.totalLamports > 0 ? (
