@@ -22,6 +22,8 @@ def wait_for(pattern, timeout=60):
 def shot(name): open(os.path.join(OUT, name), "wb").write(subprocess.run([ADB, "exec-out", "screencap", "-p"], capture_output=True).stdout)
 
 if PKG not in adb("shell", "pm", "list", "packages"): raise SystemExit("FAIL: Rent Back is not installed on the device")
+# Swipes run down the left margin (x=20), where there are no controls: one that lands on the lookup box
+# as a tap focuses it, and the keyboard then reads later swipes as glide typing.
 # A recorder left on the phone by an earlier run holds the video encoder; stop it first.
 def stop_recorder():
     adb("shell", "pkill", "-INT", "screenrecord", check=False)
@@ -40,7 +42,7 @@ try:
     errs = [x for x in t if "unavailable" in x or "failed" in x.lower()]
     if errs: raise SystemExit(f"FAIL: error on the first screen: {errs}")
     if not any("data from CoinGecko" in x for x in t):
-        adb("shell", "input", "swipe", "540", "1800", "540", "400", "300"); time.sleep(1)
+        adb("shell", "input", "swipe", "20", "1800", "20", "400", "300"); time.sleep(1)
     groups = [x for x in t if re.match(r"^(Close|Sell first|Keep|Can't touch) · \d+( of \d+)?$", x)]
     if not groups: raise SystemExit(f"FAIL: no graded groups on the first screen: {t[:25]}")
     print("first screen:", hit[0], "|", ", ".join(groups))
@@ -51,7 +53,7 @@ try:
         links = [tuple(map(int, g)) for g in re.findall(r'text="Price history"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', ui())]
         link = next((b for b in links if b[1] > 300 and b[3] < 2100), None)
         if link: break
-        adb("shell", "input", "swipe", "540", "1700", "540", "700", "400"); time.sleep(1.5)
+        adb("shell", "input", "swipe", "20", "1700", "20", "700", "400"); time.sleep(1.5)
     if not link: raise SystemExit("FAIL: no Price history link on any token row")
     x1, y1, x2, y2 = link; adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
     hit, _ = wait_for(r"^Coingecko(:| has no price history)", 60)
