@@ -29,11 +29,25 @@ test('a kept account already at the minimum returns nothing', () => {
   assert.equal(grade({ ...base, lamports: FLOOR }, live, FLOOR).lamportsBack, 0)
 })
 
-test('a token Coingecko has no pool for is closed as unlisted', () => {
+test('a token Coingecko has no pool for is offered for closing as unlisted, but only by opt-in (it may be an LP or vault token)', () => {
   const g = grade(base, null, FLOOR)
   assert.equal(g.action, 'close')
   assert.equal(g.label, 'unlisted')
   assert.equal(g.burn, true)
+  assert.equal(g.optIn, true)
+})
+
+test('dead and spam tokens are closed by default, not opt-in', () => {
+  const dead = grade({ ...base, uiAmount: 1 }, { ...live, priceUsd: 0.5, liquidityUsd: 40 }, FLOOR)
+  assert.equal(dead.label, 'dead')
+  assert.ok(!dead.optIn)
+  const spam = grade(base, { ...live, honeypot: 'yes' }, FLOOR)
+  assert.ok(!spam.optIn)
+})
+
+test('solBack leaves opt-in grades out of the default total', () => {
+  const t = solBack([grade(base, null, FLOOR), grade({ ...base, rawAmount: '0', uiAmount: 0 }, live, FLOOR)], { withOptIn: false })
+  assert.equal(t.closeLamports, 2_039_280)
 })
 
 test('a honeypot is closed as spam even if it shows a price', () => {
