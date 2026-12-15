@@ -12,12 +12,18 @@ test('no alert for a wallet that is not yours (sample or lookup)', () => {
   assert.equal(spamAlert({ ...base, mine: false, newSpam: ['FREE'] }), null)
 })
 
-test('alert names the new spam and the SOL waiting', () => {
+test('alert names the new junk tokens and the SOL waiting, without calling unlisted tokens spam', () => {
   const a = spamAlert({ ...base, newSpam: ['FREE', 'CLAIM'] })!
-  assert.equal(a.title, '2 spam tokens just landed in your wallet')
-  assert.equal(a.body, 'FREE, CLAIM. Tap to close them: 0.025 SOL is waiting.')
+  assert.equal(a.title, '2 junk tokens just landed in your wallet')
+  assert.equal(a.body, 'FREE, CLAIM: spam or listed on no exchange. Tap to review them; 0.025 SOL is waiting.')
 })
 
-test('one spam token, singular', () => {
-  assert.equal(spamAlert({ ...base, newSpam: ['FREE'] })!.title, 'A spam token just landed in your wallet')
+test('one token, singular', () => {
+  assert.equal(spamAlert({ ...base, newSpam: ['FREE'] })!.title, 'A junk token just landed in your wallet')
+})
+
+test('links and domains in spam token names never reach the lock screen', () => {
+  const a = spamAlert({ ...base, newSpam: ['Claim at fr33-sol.io', 'https://x.co/airdrop', 'BONK'] })!
+  assert.doesNotMatch(a.body, /\.io|https?:|x\.co/)
+  assert.match(a.body, /BONK/)
 })
