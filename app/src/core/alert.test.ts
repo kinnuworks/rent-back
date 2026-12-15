@@ -27,3 +27,9 @@ test('links and domains in spam token names never reach the lock screen', () => 
   assert.doesNotMatch(a.body, /\.io|https?:|x\.co/)
   assert.match(a.body, /BONK/)
 })
+
+test('with nothing chosen yet (unlisted tokens are opt-in) the alert names no SOL amount, and one token reads singular', () => {
+  const a = spamAlert({ ...base, lamportsBack: 0, newSpam: ['DJRP'] })!
+  assert.equal(a.body, 'DJRP: spam or listed on no exchange. Tap to review it.')
+  assert.doesNotMatch(a.body, /0\.000/)
+})
