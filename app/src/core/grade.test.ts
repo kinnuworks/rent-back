@@ -93,3 +93,18 @@ test('an account another app can close is never closed, but its extra deposit st
   assert.equal(g.lamportsBack, 2_039_280 - FLOOR)
   assert.equal(g.burn, false)
 })
+
+test('an NFT (decimals 0), such as the Seeker Genesis Token, is never burned even with no Coingecko pool', () => {
+  const sgt = { ...base, program: 'token2022' as const, decimals: 0, rawAmount: '1', uiAmount: 1, space: 170, lamports: 2_074_080 }
+  const g = grade(sgt, null, 789_275)
+  assert.equal(g.action, 'keep')
+  assert.equal(g.label, 'nft')
+  assert.equal(g.burn, false)
+  assert.equal(g.lamportsBack, 2_074_080 - 789_275)
+})
+
+test('an empty NFT account is still closed', () => {
+  const g = grade({ ...base, decimals: 0, rawAmount: '0', uiAmount: 0 }, null, FLOOR)
+  assert.equal(g.action, 'close')
+  assert.equal(g.label, 'empty')
+})
