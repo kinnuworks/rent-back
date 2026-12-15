@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { address, compileTransaction, type Blockhash } from '@solana/kit'
@@ -21,6 +22,7 @@ import { askToAlert } from '../widget/notify.ts'
 const SAMPLE = '3iQrz4D75VyXTEEJPXQcXha114D9wcTJKJ7aHuVM1Fyp'
 const sol = (l: number) => (l / 1e9).toFixed(l >= 1e8 ? 2 : 4)
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`
+const PRACTICE_KEY = 'practice-copies:'
 const TITLES = { close: 'Close', sell: 'Sell first', keep: 'Keep', skip: "Can't touch" } as const
 const BLURB = {
   close: 'Dead, spam or empty. Closing returns the whole deposit.',
@@ -76,6 +78,12 @@ export default function Home() {
   }, [rpcUrl, network, copies, account])
 
   useEffect(() => { if (network === 'mainnet' || copies) void load(target) }, [target, load, network, copies])
+  // Back in practice mode with a wallet that already got practice tokens: pick up its saved copies list.
+  useEffect(() => {
+    if (network !== 'devnet' || !account || copies) return
+    const owner = account.address.toString()
+    AsyncStorage.getItem(PRACTICE_KEY + owner).then((v) => { if (v) { setCopies(JSON.parse(v)); setTarget(owner) } }, () => {})
+  }, [network, account, copies])
   useEffect(() => { if (account) { setTarget(account.address.toString()); void askToAlert().catch(() => {}) } }, [account])
 
   const chosen = useMemo(() => (result?.grades ?? []).filter((g) => !excluded.has(g.holding.account)), [result, excluded])
@@ -139,8 +147,13 @@ export default function Home() {
       const r = await fetch(`${PROXY_URL}/api/practice?wallet=${account.address.toString()}`, { method: 'POST' })
       const j = await r.json()
       if (!r.ok) throw new Error(j.error ?? `practice failed (${r.status})`)
-      setCopies(Object.fromEntries(j.tokens.map((t: { mint: string; copyOf: string | null }) => [t.mint, t.copyOf])))
-      setTarget(account.address.toString())
+      const owner = account.address.toString()
+      // Which real token each practice copy stands for. Kept on the phone so the wallet can be graded again later.
+      const prev = JSON.parse((await AsyncStorage.getItem(PRACTICE_KEY + owner)) ?? '{}')
+      const map = { ...prev, ...Object.fromEntries(j.tokens.map((t: { mint: string; copyOf: string | null }) => [t.mint, t.copyOf])) }
+      await AsyncStorage.setItem(PRACTICE_KEY + owner, JSON.stringify(map))
+      setCopies(map)
+      setTarget(owner)
     } catch (e) { setError(formatError(e)) } finally { setBusy(null) }
   }
 
@@ -190,7 +203,7 @@ export default function Home() {
       <View className="flex-row gap-2 mb-4">
         <TextInput value={typed} onChangeText={setTyped} placeholder="Look up any wallet address" autoCapitalize="none" autoCorrect={false}
           className="flex-1 border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-900 dark:text-white" placeholderTextColor="#888" />
-        <Pressable onPress={() => { const t = typed.trim(); if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t)) setTarget(t); else setError('That is not a Solana wallet address.') }} className="bg-gray-900 dark:bg-white px-4 py-3 rounded-xl">
+        <Pressable onPress={() => { const t = typed.trim(); if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t)) setError('That is not a Solana wallet address.'); else if (t === target) void load(t); else setTarget(t) }} className="bg-gray-900 dark:bg-white px-4 py-3 rounded-xl">
           <Text className="text-white dark:text-black font-semibold">Check</Text>
         </Pressable>
       </View>
