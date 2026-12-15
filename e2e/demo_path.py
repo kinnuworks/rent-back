@@ -32,7 +32,7 @@ try:
     if errs: raise SystemExit(f"FAIL: error on the first screen: {errs}")
     if not any("data from CoinGecko" in x for x in t):
         adb("shell", "input", "swipe", "540", "1800", "540", "400", "300"); time.sleep(1)
-    groups = [x for x in t if re.match(r"^(Close|Sell first|Keep|Can't touch) · \d+$", x)]
+    groups = [x for x in t if re.match(r"^(Close|Sell first|Keep|Can't touch) · \d+( of \d+)?$", x)]
     if not groups: raise SystemExit(f"FAIL: no graded groups on the first screen: {t[:25]}")
     print("first screen:", hit[0], "|", ", ".join(groups))
     if "Pantry" not in adb("shell", "dumpsys", "appwidget"): raise SystemExit("FAIL: widget provider not registered")
