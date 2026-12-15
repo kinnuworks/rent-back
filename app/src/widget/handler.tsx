@@ -1,7 +1,7 @@
 import type { WidgetTaskHandlerProps } from 'react-native-android-widget'
 import { PantryWidget } from './PantryWidget.tsx'
-import { loadPantry, savePantry, summarize } from './pantry.ts'
-import { gradeWallet } from '../core/run.ts'
+import { loadPantry } from './pantry.ts'
+import { refreshPantry } from './refresh.ts'
 import { spamAlert } from '../core/alert.ts'
 import { postAlert } from './notify.ts'
 
@@ -11,9 +11,7 @@ export async function widgetTaskHandler({ widgetAction, renderWidget }: WidgetTa
   renderWidget(<PantryWidget p={prev} />)
   if (!prev) return
   try {
-    const r = await gradeWallet(prev.wallet)
-    const next = summarize(prev.wallet, prev.mine, r.grades, prev)
-    await savePantry(next)
+    const next = await refreshPantry(prev)
     renderWidget(<PantryWidget p={next} />)
     const alert = spamAlert(next)
     if (alert) await postAlert(alert).catch(() => {})

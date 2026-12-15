@@ -38,12 +38,25 @@ export function practiceBudget(now = Date.now()) {
   hour.n++
 }
 
-export async function givePractice(wallet: string, env: Record<string, string | undefined> = process.env, now = Date.now()) {
+// A junk airdrop: one token no DEX lists lands in the practice wallet, the way spam lands in real wallets.
+// The widget's next refresh finds it and posts the spam alert, so a judge can see that alert on devnet.
+export const JUNK: Copy = { symbol: 'AIRDROP', copyOf: null, decimals: 6, amount: 5_000_000_000n, why: 'a junk airdrop' }
+
+export function giveJunk(wallet: string, env: Record<string, string | undefined> = process.env, now = Date.now()) {
+  return give(wallet, [JUNK], 'junk:', env, now)
+}
+
+export function givePractice(wallet: string, env: Record<string, string | undefined> = process.env, now = Date.now()) {
+  return give(wallet, PRACTICE_SET, '', env, now)
+}
+
+async function give(wallet: string, set: Copy[], kind: string, env: Record<string, string | undefined>, now: number) {
   if (!env.DEVNET_MINTER_KEY) throw new HttpError(503, 'DEVNET_MINTER_KEY is not set on the server')
-  const last = given.get(wallet)
-  if (last && now - last < 60 * 60_000) throw new HttpError(429, 'this wallet already got practice tokens in the last hour')
+  const key = kind + wallet
+  const last = given.get(key)
+  if (last && now - last < 60 * 60_000) throw new HttpError(429, kind ? 'this wallet already got a junk airdrop in the last hour' : 'this wallet already got practice tokens in the last hour')
   practiceBudget(now)
-  given.set(wallet, now) // marked before sending, so parallel calls for one wallet can't all pass
+  given.set(key, now) // marked before sending, so parallel calls for one wallet can't all pass
   const owner = address(wallet) as Address
   const minter = await createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(env.DEVNET_MINTER_KEY)))
   const rpc = createSolanaRpc(DEVNET)
@@ -52,11 +65,11 @@ export async function givePractice(wallet: string, env: Record<string, string | 
   const rent = await rpc.getMinimumBalanceForRentExemption(space).send()
   const { value: funds } = await rpc.getBalance(minter.address).send()
   // each run costs 4 mints, up to 4 token accounts, 0.02 SOL for the wallet and fees: keep 0.05 SOL as the floor
-  if (funds < 50_000_000n) given.delete(wallet)
+  if (funds < 50_000_000n) given.delete(key)
   if (funds < 50_000_000n) throw new HttpError(503, 'practice tokens are paused: the devnet wallet that pays for them is out of devnet SOL')
   const { value: lifetime } = await rpc.getLatestBlockhash().send()
 
-  const jobs = PRACTICE_SET.map(async (c) => {
+  const jobs = set.map(async (c) => {
     const mint = await generateKeyPairSigner()
     const [ata] = await findAssociatedTokenPda({ owner, mint: mint.address, tokenProgram: TOKEN_PROGRAM_ADDRESS })
     const ixs: any[] = [
@@ -73,7 +86,7 @@ export async function givePractice(wallet: string, env: Record<string, string | 
   })
   const { value: has } = await rpc.getBalance(owner).send()
   const fund = (async () => {
-    if (has >= PRACTICE_SOL_LAMPORTS) return null // the wallet can already pay its own fees
+    if (kind || has >= PRACTICE_SOL_LAMPORTS) return null // the wallet can already pay its own fees; a junk drop sends no SOL
     const msg = pipe(createTransactionMessage({ version: 0 }), (m) => setTransactionMessageFeePayerSigner(minter, m),
       (m) => setTransactionMessageLifetimeUsingBlockhash(lifetime, m),
       (m) => appendTransactionMessageInstructions([getTransferSolInstruction({ source: minter, destination: owner, amount: PRACTICE_SOL_LAMPORTS })], m))

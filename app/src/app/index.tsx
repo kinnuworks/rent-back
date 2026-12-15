@@ -17,7 +17,9 @@ import { rpc } from '../core/scan.ts'
 import { requestWidgetUpdate } from 'react-native-android-widget'
 import { PantryWidget } from '../widget/PantryWidget.tsx'
 import { loadPantry, savePantry, summarize } from '../widget/pantry.ts'
-import { askToAlert } from '../widget/notify.ts'
+import { askToAlert, postAlert } from '../widget/notify.ts'
+import { refreshPantry } from '../widget/refresh.ts'
+import { spamAlert } from '../core/alert.ts'
 
 // A busy public wallet, read-only, so the first screen shows real graded data before anyone connects.
 const SAMPLE = '3iQrz4D75VyXTEEJPXQcXha114D9wcTJKJ7aHuVM1Fyp'
@@ -67,12 +69,12 @@ export default function Home() {
       // tokens with no Coingecko pool may be LP or vault tokens: left out until ticked
       setExcluded(new Set(r.grades.filter((g) => g.optIn).map((g) => g.holding.account)))
       solUsd().then(setUsd, () => setUsd(null))
-      if (network === 'mainnet') {
+      const isMine = !!account && account.address.toString() === owner
+      // The widget follows your own wallet once you connect one (a practice wallet too); before that, the sample.
+      if (network === 'mainnet' || isMine) {
         const prev = await loadPantry()
-        const isMine = !!account && account.address.toString() === owner
-        // The widget follows your own wallet once you connect one; before that, the sample.
         if (isMine || !prev?.mine) {
-          const p = summarize(owner, isMine, r.grades, prev)
+          const p = summarize(owner, isMine, r.grades, prev, network === 'devnet' ? { network, copies: copies ?? {} } : { network })
           await savePantry(p)
           await requestWidgetUpdate({ widgetName: 'Pantry', renderWidget: () => <PantryWidget p={p} /> }).catch(() => {})
         }
@@ -160,6 +162,29 @@ export default function Home() {
     } catch (e) { setError(formatError(e)) } finally { setBusy(null) }
   }
 
+  // A junk airdrop lands one unlisted token; the widget's own refresh then finds it and posts the spam alert.
+  async function junk() {
+    if (!account || !copies) return
+    setBusy('Airdropping a junk token to your devnet wallet…'); setError(null)
+    try {
+      const owner = account.address.toString()
+      const r = await fetch(`${PROXY_URL}/api/practice?wallet=${owner}&kind=junk`, { method: 'POST' })
+      const j = await r.json()
+      if (!r.ok) throw new Error(j.error ?? `airdrop failed (${r.status})`)
+      const map = { ...copies, ...Object.fromEntries(j.tokens.map((t: { mint: string; copyOf: string | null }) => [t.mint, t.copyOf])) }
+      await AsyncStorage.setItem(PRACTICE_KEY + owner, JSON.stringify(map))
+      const prev = await loadPantry()
+      if (prev?.wallet === owner) {
+        setBusy('Junk token landed. Running the widget\'s refresh…')
+        const next = await refreshPantry({ ...prev, copies: map })
+        await requestWidgetUpdate({ widgetName: 'Pantry', renderWidget: () => <PantryWidget p={next} /> }).catch(() => {})
+        const a = spamAlert(next)
+        if (a) await postAlert(a)
+      }
+      setCopies(map)
+    } catch (e) { setError(formatError(e)) } finally { setBusy(null) }
+  }
+
   const groups = (['close', 'sell', 'keep', 'skip'] as const).map((a) => ({ a, items: (result?.grades ?? []).filter((g) => g.action === a) }))
   const symMints = new Map<string, Set<string>>()
   for (const g of result?.grades ?? []) { const sym = g.market?.symbol; if (sym) symMints.set(sym, (symMints.get(sym) ?? new Set()).add(g.holding.mint)) }
@@ -199,6 +224,14 @@ export default function Home() {
             <Pressable testID="practice" onPress={() => void practice()} className="bg-amber-600 mt-3 px-4 py-3 rounded-xl items-center">
               <Text className="text-white font-bold">Send me practice tokens</Text>
             </Pressable>
+          ) : null}
+          {account && copies ? (
+            <>
+              <Text className="text-gray-700 dark:text-gray-200 mt-3">Spam alerts: an airdrop of a token no exchange lists sets off the same alert your own wallet gets on the lock screen.</Text>
+              <Pressable testID="junk" onPress={() => void junk()} className="bg-amber-600 mt-2 px-4 py-3 rounded-xl items-center">
+                <Text className="text-white font-bold">Airdrop me a junk token</Text>
+              </Pressable>
+            </>
           ) : null}
         </View>
       ) : null}
