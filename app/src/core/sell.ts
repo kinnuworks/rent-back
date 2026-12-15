@@ -32,10 +32,11 @@ const JUP = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4'
 const SYSTEM = '11111111111111111111111111111111'
 const TOKEN_PROGRAMS = new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'])
 const TOKEN_CLOSE = 9, TOKEN_SYNC_NATIVE = 17
+const ATA_PROGRAM = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'
 
 /**
  * Refuses a swap transaction unless it is what the screen shows: the owner is the only signer and fee payer, it calls
- * Jupiter, and every other instruction is bookkeeping Jupiter adds (compute budget, creating the owner's token accounts,
+ * Jupiter, and every other instruction is bookkeeping Jupiter adds (compute budget, creating token accounts that belong to the owner,
  * syncing or closing wrapped SOL back to the owner). A top-level SOL transfer, a token Approve, SetAuthority or Transfer,
  * or a close that sends lamports to anyone but the owner is refused.
  */
@@ -52,6 +53,7 @@ export function checkSwap(tx: Transaction, owner: string, allowed: Set<string> =
     const acct = (k: number) => keys[ix.accountIndices?.[k] ?? -1] // undefined when it comes from a lookup table
     if (p === JUP) jupiter++
     else if (p === SYSTEM) throw new Error('swap refused: it moves SOL outside the swap')
+    else if (p === ATA_PROGRAM && acct(2) !== owner) throw new Error('swap refused: it opens a token account for another wallet at your cost')
     else if (TOKEN_PROGRAMS.has(p)) {
       if (data[0] === TOKEN_SYNC_NATIVE) continue
       if (data[0] === TOKEN_CLOSE && acct(1) === owner) continue

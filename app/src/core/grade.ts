@@ -70,6 +70,8 @@ export function grade(h: Holding, m: Market | null, rentFloorLamports: number): 
     return out('keep', 'nft', ['An NFT or collectible (like the Seeker Genesis Token): Rent Back never burns these', trim > 0 ? 'The deposit above today\'s rent minimum still comes back to you' : 'Its deposit is already at today\'s minimum'], trim)
   if (!m) return { ...out('close', 'unlisted', ['Coingecko tracks no pool for this token on any DEX', 'Usually airdrop spam, but LP and vault tokens look the same: tap to include it'], h.lamports, true), optIn: true }
   if (m.honeypot === 'yes') return out('close', 'spam', ['Coingecko flags it as a honeypot: it can\'t be sold'], h.lamports, true)
+  if (!(Number.isFinite(m.priceUsd) && m.priceUsd >= 0))
+    return out('keep', 'live', ['Coingecko sent no usable price for it right now, so Rent Back leaves it alone', trim > 0 ? 'The deposit above today\'s rent minimum still comes back to you' : 'Its deposit is already at today\'s minimum'], trim)
 
   if (valueUsd < KEEP_VALUE_USD) {
     if (m.liquidityUsd < DEAD_LIQUIDITY_USD)
