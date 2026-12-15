@@ -28,16 +28,37 @@ export const SWAP_PROGRAMS = new Set([
   'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr',
 ])
 
-/** Refuses a swap transaction unless the owner is its only signer and fee payer and it calls only known programs. */
+const JUP = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4'
+const SYSTEM = '11111111111111111111111111111111'
+const TOKEN_PROGRAMS = new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'])
+const TOKEN_CLOSE = 9, TOKEN_SYNC_NATIVE = 17
+
+/**
+ * Refuses a swap transaction unless it is what the screen shows: the owner is the only signer and fee payer, it calls
+ * Jupiter, and every other instruction is bookkeeping Jupiter adds (compute budget, creating the owner's token accounts,
+ * syncing or closing wrapped SOL back to the owner). A top-level SOL transfer, a token Approve, SetAuthority or Transfer,
+ * or a close that sends lamports to anyone but the owner is refused.
+ */
 export function checkSwap(tx: Transaction, owner: string, allowed: Set<string> = SWAP_PROGRAMS) {
   const m = getCompiledTransactionMessageDecoder().decode(tx.messageBytes) as any
   const keys: string[] = m.staticAccounts.map(String)
   if (keys[0] !== owner) throw new Error('swap refused: the fee payer is not your wallet')
   if (m.header.numSignerAccounts !== 1) throw new Error('swap refused: it asks for a second signer')
+  let jupiter = 0
   for (const ix of m.instructions) {
     const p = keys[ix.programAddressIndex]
     if (!allowed.has(p)) throw new Error(`swap refused: it calls an unknown program ${p}`)
+    const data: Uint8Array = ix.data ?? new Uint8Array()
+    const acct = (k: number) => keys[ix.accountIndices?.[k] ?? -1] // undefined when it comes from a lookup table
+    if (p === JUP) jupiter++
+    else if (p === SYSTEM) throw new Error('swap refused: it moves SOL outside the swap')
+    else if (TOKEN_PROGRAMS.has(p)) {
+      if (data[0] === TOKEN_SYNC_NATIVE) continue
+      if (data[0] === TOKEN_CLOSE && acct(1) === owner) continue
+      throw new Error('swap refused: it changes a token account outside the swap')
+    }
   }
+  if (jupiter === 0) throw new Error('swap refused: it does not call Jupiter')
 }
 
 export type SellQuote = { outLamports: number; priceImpactPct: number; route: string; tx: Transaction }

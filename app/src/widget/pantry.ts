@@ -13,7 +13,7 @@ export function summarize(wallet: string, mine: boolean, grades: Grade[], prev?:
   const old = new Set(prev?.wallet === wallet ? prev.mints : mints)
   const newSpam = grades.filter((g) => !old.has(g.holding.mint) && (g.label === 'spam' || g.label === 'unlisted')).map((g) => g.market?.symbol ?? g.holding.mint.slice(0, 4))
   return {
-    wallet, mine, lamportsBack: t.totalLamports, toClose: grades.filter((g) => g.action === 'close').length,
+    wallet, mine, lamportsBack: t.totalLamports, toClose: grades.filter((g) => g.action === 'close' && !g.optIn).length,
     kept: grades.filter((g) => g.action === 'keep').length, spam: grades.filter((g) => g.label === 'spam' || g.label === 'unlisted').length,
     mints, at: new Date().toISOString(), newSpam, ...where,
   }

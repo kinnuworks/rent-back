@@ -5,7 +5,7 @@ Rent Back is an Android app for Solana phones. It grades every token in your wal
 Every token account on Solana holds a SOL deposit (Solana calls it rent). Wallets that have traded memecoins or caught airdrops hold dozens of these accounts: a few live tokens, plus dead ones, spam and empty accounts. Rent Back reads them all and sorts each token:
 
 - **Close**: empty, spam (Coingecko flags it as a honeypot), dead (under $100 of liquidity left) or listed on no DEX at all. The token is burned, the account closed, the whole deposit comes back.
-- **Sell first**: still worth a dollar or more. Rent Back gets a Jupiter quote for each one and sets it against the Coingecko price. A swap that pays more than 15% under that price is left out unless you tick it. You approve the sells once, and the emptied accounts move to Close. Rent Back never burns a token worth a dollar or more.
+- **Sell first**: still worth a dollar or more. Rent Back gets a Jupiter quote for each one and sets it against the Coingecko price. A swap that pays more than 15% under that price is left out unless you tick it. You approve the sells once, and the emptied accounts move to Close. Rent Back never burns a token worth a dollar or more, unless Coingecko flags it as a honeypot (a token nobody can sell, so its price means nothing).
 - **Keep**: alive. The token stays, and the part of its deposit above today's lower rent minimum comes back (Solana cut rent in September 2026; the Token Program's new WithdrawExcessLamports instruction returns the difference without closing the account).
 
 One approval in your wallet sends the whole cleanup.
@@ -49,8 +49,8 @@ One approval in your wallet sends the whole cleanup.
 
 **Claim:** the cleanup can't be pushed into burning something valuable or into a transaction too big to send.
 - Evidence type: Our own break test (we tried to make it fail), not real users.
-- What we tried: 8 cases in `./check.sh`: a token worth $1 or more, a honeypot that shows a price, an NFT or Seeker Genesis Token with no pool, an account another app can close, trimming wrapped SOL, a wallet with over 200 accounts (every batch simulated on mainnet), a swap built for someone else, and a swap that calls an unknown program.
-- Result: 8 of 8 held. Testing on the phone found four bugs, all fixed on 15 Dec: a held Seeker Genesis Token showed as "can't touch" instead of being named, the alert said "0.000 SOL", sent links showed raw bytes, and a newly connected wallet showed the previous wallet's practice tokens.
+- What we tried: 13 cases in `./check.sh`: a token worth $1 or more, a honeypot that shows a price, an NFT or Seeker Genesis Token with no pool, an account another app can close, trimming wrapped SOL, a wallet with over 200 accounts (every batch simulated on mainnet), and seven fake "swaps": one built for someone else, one calling an unknown program, a plain SOL transfer, a SOL transfer next to a real Jupiter call, a token Approve or SetAuthority, a wrapped-SOL close paid to someone else, and one with no Jupiter call.
+- Result: 13 of 13 hold. Five of them were added after a bug check by a separate tester, in a fresh clone, got a plain 5 SOL transfer past the swap guard; the guard now accepts only Jupiter's own bookkeeping around the swap (fixed 15 Dec). Testing on the phone found four more bugs, all fixed on 15 Dec: a held Seeker Genesis Token showed as "can't touch" instead of being named, the alert said "0.000 SOL", sent links showed raw bytes, and a newly connected wallet showed the previous wallet's practice tokens.
 - Rerun: `./check.sh`. Limits: these are our own cases; a wallet may hold Token-2022 extensions we didn't try.
 
 Limits, in numbers: zero real users; a 60-wallet sample from one day (interval 0.0134 to 0.0467 SOL); one devnet transaction. The next real test is a forward run: the same 60 wallets re-read in a week. If their median falls under 0.01 SOL, the claim that a typical wallet has SOL waiting no longer holds.
@@ -90,4 +90,5 @@ Tests: `./check.sh` runs the grading rules, live mainnet simulations of the clea
 - Sells go through Jupiter on mainnet only. Jupiter has no devnet, so practice mode covers closing and trimming but not selling.
 - The widget and the spam alert refresh at most every 30 minutes, on Android's schedule, not the moment a token lands.
 - WithdrawExcessLamports doesn't work on wrapped SOL accounts, so those are never trimmed.
+- The honeypot and authority check runs on the first 30 priced tokens of a wallet, to keep a scan inside the free Coingecko key's budget. Tokens past that are graded on price, liquidity and volume alone.
 - Accounts whose close authority belongs to another address (often a trading bot) can't be closed by you. Rent Back only trims those.
