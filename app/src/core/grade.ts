@@ -87,3 +87,11 @@ export function solBack(grades: Grade[]) {
   }
   return { closeLamports, trimLamports, sellLamports, totalLamports: closeLamports + trimLamports }
 }
+
+const DEAD_LABELS: Label[] = ['dead', 'stale', 'unlisted', 'spam']
+
+/** How many of the tokens the wallet still holds are dead, stale, unlisted or spam. NFTs and empty accounts are left out. */
+export function deadShare(grades: Pick<Grade, 'label' | 'holding'>[]) {
+  const held = grades.filter((g) => g.holding.rawAmount !== '0' && g.label !== 'nft')
+  return { dead: held.filter((g) => DEAD_LABELS.includes(g.label)).length, held: held.length }
+}

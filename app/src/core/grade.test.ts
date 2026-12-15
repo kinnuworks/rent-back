@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { grade, solBack, type Holding, type Market } from './grade.ts'
+import { deadShare, grade, solBack, type Holding, type Market } from './grade.ts'
 
 const base: Holding = {
   account: 'Acc1', mint: 'Mint1', program: 'token', rawAmount: '1000000', uiAmount: 1,
@@ -107,4 +107,10 @@ test('an empty NFT account is still closed', () => {
   const g = grade({ ...base, decimals: 0, rawAmount: '0', uiAmount: 0 }, null, FLOOR)
   assert.equal(g.action, 'close')
   assert.equal(g.label, 'empty')
+})
+
+test('deadShare counts held tokens graded dead, stale, unlisted or spam, not empty accounts or NFTs', () => {
+  const held = (label: string, raw = '5') => ({ label, holding: { ...base, rawAmount: raw } }) as any
+  const r = deadShare([held('dead'), held('spam'), held('unlisted'), held('stale'), held('live'), held('fading'), held('nft'), held('empty', '0')])
+  assert.deepEqual(r, { dead: 4, held: 6 })
 })

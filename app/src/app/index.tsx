@@ -9,7 +9,7 @@ import { gradeWallet } from '../core/run.ts'
 import { PROXY_URL, solUsd } from '../core/market.ts'
 import { coingeckoLamports, sellQuote, shortfall, WARN_SHORTFALL, type SellQuote } from '../core/sell.ts'
 import { rpcFor, useNetwork } from '../core/network.tsx'
-import { solBack, type Grade } from '../core/grade.ts'
+import { deadShare, solBack, type Grade } from '../core/grade.ts'
 import { batch, buildMessage, createNoopSigner, steps } from '../core/plan.ts'
 import { rpc } from '../core/scan.ts'
 import { requestWidgetUpdate } from 'react-native-android-widget'
@@ -45,6 +45,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState<string[]>([])
   const [offers, setOffers] = useState<Offer[] | null>(null)
+  const [usd, setUsd] = useState<number | null>(null)
   const { network, setNetwork } = useNetwork()
   const [copies, setCopies] = useState<Record<string, string | null> | null>(null)
   const rpcUrl = rpcFor(network)
@@ -55,6 +56,7 @@ export default function Home() {
     try {
       const r = await gradeWallet(owner, rpcUrl, undefined, network === 'devnet' ? copies ?? {} : undefined)
       setResult(r)
+      solUsd().then(setUsd, () => setUsd(null))
       if (network === 'mainnet') {
         const prev = await loadPantry()
         const isMine = !!account && account.address.toString() === owner
@@ -196,9 +198,11 @@ export default function Home() {
         <View>
           <View className="rounded-2xl bg-gray-100 dark:bg-gray-900 p-4 mb-4">
             <Text testID="total" className="text-4xl font-extrabold text-gray-900 dark:text-white">{sol(totals.totalLamports)} SOL back</Text>
+            {usd ? <Text className="text-gray-600 dark:text-gray-300">about ${((totals.totalLamports / 1e9) * usd).toFixed(2)} at Coingecko's SOL price</Text> : null}
             <Text className="text-gray-600 dark:text-gray-300 mt-1">
               {sol(totals.closeLamports)} from closing {groups[0].items.filter((g) => !excluded.has(g.holding.account)).length} accounts · {sol(totals.trimLamports)} trimmed from tokens you keep
             </Text>
+            {(() => { const d = deadShare(result.grades); return d.held ? <Text testID="dead-share" className="text-gray-600 dark:text-gray-300 mt-1">{d.dead} of the {d.held} tokens this wallet holds are dead, unlisted or spam</Text> : null })()}
             {mine && totals.totalLamports > 0 ? (
               <Pressable testID="get-back" onPress={() => void getItBack()} className="bg-green-600 mt-3 px-4 py-3 rounded-xl items-center">
                 <Text className="text-white font-bold text-lg">Get {sol(totals.totalLamports)} SOL back</Text>
