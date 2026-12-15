@@ -4,7 +4,7 @@ import type { Grade } from '../core/grade.ts'
 import { solBack } from '../core/grade.ts'
 
 // network and copies are set for a practice wallet on devnet: the refresh grades it there, from its copies' Coingecko data.
-export type Pantry = { wallet: string; mine: boolean; lamportsBack: number; toClose: number; kept: number; spam: number; mints: string[]; at: string; newSpam?: string[]; network?: 'mainnet' | 'devnet'; copies?: Record<string, string | null> }
+export type Pantry = { wallet: string; mine: boolean; lamportsBack: number; toClose: number; kept: number; spam: number; spamLamports?: number; mints: string[]; at: string; newSpam?: string[]; network?: 'mainnet' | 'devnet'; copies?: Record<string, string | null> }
 const KEY = 'rentback:pantry'
 
 export function summarize(wallet: string, mine: boolean, grades: Grade[], prev?: Pantry | null, where: Pick<Pantry, 'network' | 'copies'> = {}): Pantry {
@@ -15,6 +15,7 @@ export function summarize(wallet: string, mine: boolean, grades: Grade[], prev?:
   return {
     wallet, mine, lamportsBack: t.totalLamports, toClose: grades.filter((g) => g.action === 'close' && !g.optIn).length,
     kept: grades.filter((g) => g.action === 'keep').length, spam: grades.filter((g) => g.label === 'spam' || g.label === 'unlisted').length,
+    spamLamports: grades.filter((g) => g.label === 'spam' || g.label === 'unlisted').reduce((n, g) => n + g.lamportsBack, 0),
     mints, at: new Date().toISOString(), newSpam, ...where,
   }
 }

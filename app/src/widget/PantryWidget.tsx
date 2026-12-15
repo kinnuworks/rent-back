@@ -1,7 +1,7 @@
 import { FlexWidget, ImageWidget, TextWidget } from 'react-native-android-widget'
 import type { Pantry } from './pantry.ts'
+import { widgetLines } from '../core/widget-text.ts'
 
-const sol = (l: number) => (l / 1e9).toFixed(l >= 1e8 ? 2 : 3)
 const ago = (iso: string) => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago` }
 
 // Same look as the app: a Big Mail panel on black, white ink, Archivo Expanded for the number.
@@ -18,8 +18,8 @@ export function PantryWidget({ p, error }: { p: Pantry | null; error?: string })
       </FlexWidget>
       {p ? (
         <FlexWidget style={{ flexDirection: 'column' }}>
-          <TextWidget text={`${sol(p.lamportsBack)} SOL back`} style={{ fontSize: 26, color: INK, fontFamily: 'ArchivoExpanded-ExtraBold' }} />
-          <TextWidget text={`${p.toClose} to close · ${p.kept} kept${p.spam ? ` · ${p.spam} spam` : ''}`} style={{ fontSize: 14, color: INK, fontFamily: 'sans-serif-medium', marginTop: 2 }} />
+          <TextWidget text={widgetLines(p).headline} style={{ fontSize: 26, color: INK, fontFamily: 'ArchivoExpanded-ExtraBold' }} />
+          <TextWidget text={widgetLines(p).detail} style={{ fontSize: 14, color: INK, fontFamily: 'sans-serif-medium', marginTop: 2 }} />
         </FlexWidget>
       ) : (
         <TextWidget text="Open Rent Back to check a wallet" style={{ fontSize: 16, color: INK, fontFamily: 'sans-serif-medium' }} />
