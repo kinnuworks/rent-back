@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:FigtreeL;src:url(../app/assets/fonts/Figtree-Bold.ttf);font-weight:700}
+@font-face{font-family:FigtreeL;src:url(../app/assets/fonts/Figtree-Medium.ttf);font-weight:500}
+*{box-sizing:border-box;margin:0}
+body{background:#f0f1f5;color:#20294c;font-family:FigtreeL,Figtree,sans-serif;overflow:hidden}
+.s{position:relative;width:var(--w);height:var(--h);background:#f0f1f5;overflow:hidden;display:flex;align-items:center;padding:0 calc(var(--h)*.09)}
+.copy{flex:0 0 calc(var(--w)*.47);position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:calc(var(--h)*.016);font-weight:700;font-size:calc(var(--h)*.042)}
+.brand .mk{width:calc(var(--h)*.05);height:calc(var(--h)*.05);border-radius:28%}
+h1{font-weight:700;font-size:calc(var(--h)*.1);line-height:.95;letter-spacing:-.03em;margin-top:calc(var(--h)*.035)}
+p{font-weight:500;font-size:calc(var(--h)*.032);line-height:1.4;color:#20294c;margin-top:calc(var(--h)*.035);max-width:94%}
+p span{color:#676b89}
+.stage{position:relative;flex:1;height:100%;z-index:2}
+.art{position:absolute;z-index:1;height:calc(var(--h)*.36);right:calc(var(--h)*-.02);top:calc(var(--h)*.05)}
+.ph{position:absolute;z-index:2;left:calc(var(--h)*.04);top:calc(var(--h)*.08);height:calc(var(--h)*.98);border-radius:calc(var(--h)*.05);border:calc(var(--h)*.012) solid #20294c;box-shadow:0 calc(var(--h)*.02) calc(var(--h)*.05) rgba(33,41,74,.18);overflow:hidden;background:#fff}
+.ph img{display:block;height:100%}
+.wid{position:absolute;z-index:3;height:calc(var(--h)*.27);border-radius:calc(var(--h)*.031);box-shadow:0 calc(var(--h)*.02) calc(var(--h)*.06) rgba(33,41,74,.22);right:0;bottom:calc(var(--h)*.12)}
+</style></head><body>
+<div class="s" id="s">
+  <div class="copy">
+    <div class="brand"><img class="mk" src="../app/assets/mark.png" alt="">Rent Back</div>
+    <h1>Dead tokens out, SOL&nbsp;back.</h1>
+    <p>Grades every token in your wallet with Coingecko data and gets back the SOL locked in the accounts you no longer need. <span>One approval in your wallet sends the whole cleanup.</span></p>
+  </div>
+  <div class="stage"><img class="art" src="img/junk-pile.png" alt=""><div class="ph"><img src="shots/app-sample.png" alt=""></div><img class="wid" id="wid" src="shots/widget-card.png" alt=""></div>
+</div>
+<script>
+const q=new URLSearchParams(location.search);const w=+(q.get('w')||1500),h=+(q.get('h')||1000);
+const s=document.getElementById('s');s.style.setProperty('--w',w+'px');s.style.setProperty('--h',h+'px');
+if(q.get('nowidget'))document.getElementById('wid').remove();
+</script>
+</body></html>

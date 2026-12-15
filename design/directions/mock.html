@@ -1,0 +1,213 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=412">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Archivo:wdth,wght@125,700;125,800;125,900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:412px}
+body{min-height:915px;-webkit-font-smoothing:antialiased}
+.app{padding:44px 20px 32px}
+.row{display:flex;gap:10px;align-items:center}
+.sp{flex:1}
+.rows .r{display:flex;gap:12px;align-items:flex-start;padding:12px 0}
+.r .ic{width:34px;height:34px;border-radius:50%;flex:none}
+.r .mid{flex:1;min-width:0}
+.r .amt{text-align:right;flex:none}
+.hidden{display:none!important}
+
+/* ---------- A: Fold ---------- */
+[data-direction=a] body{background:#f0f1f5;color:#20294c;font-family:Figtree,sans-serif}
+[data-direction=a] .brand{font-weight:700;font-size:20px;letter-spacing:-.01em;display:flex;gap:8px;align-items:center}
+[data-direction=a] .brand i{width:22px;height:22px;border-radius:50%;background:#20294c;display:inline-block;position:relative}
+[data-direction=a] .brand i:after{content:"";position:absolute;right:0;top:0;width:11px;height:22px;border-radius:0 11px 11px 0;background:#f0f1f5;transform:scaleX(.55);transform-origin:right}
+[data-direction=a] .tag{color:#676b89;font-size:16px;margin-top:2px}
+[data-direction=a] .art{display:block;width:210px;height:190px;margin:8px auto -26px;object-fit:contain;position:relative;z-index:0}
+[data-direction=a] .total{position:relative;z-index:1;background:#fff;border-radius:24px;box-shadow:0 9px 25px rgba(33,41,74,.12);padding:20px 20px 18px;margin-top:16px}
+[data-direction=a] .lab{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:#676b89}
+[data-direction=a] .lab b{width:14px;height:14px;border-radius:50%;background:#459af8;display:inline-block}
+[data-direction=a] .big{font-weight:700;font-size:54px;line-height:.9;letter-spacing:-.03em;margin:12px 0 8px}
+[data-direction=a] .usd{font-size:16px;color:#20294c}
+[data-direction=a] .sub{font-size:15px;color:#676b89;margin-top:8px;line-height:1.4}
+[data-direction=a] .ro{margin-top:14px;padding-top:12px;border-top:1px solid #dddfe9;font-size:15px;color:#676b89}
+[data-direction=a] .acts{margin-top:16px}
+[data-direction=a] .btn{height:44px;padding:0 14px;border-radius:8px;font:600 16px Figtree;display:flex;align-items:center;gap:8px;border:1px solid #c7cbdb;background:#f0f1f5;color:#0a2d67;box-shadow:0 1px 4px rgba(29,39,78,.1)}
+[data-direction=a] .btn.pri{background:#20294c;color:#fff;border-color:#20294c}
+[data-direction=a] .look{margin-top:10px}
+[data-direction=a] .input{flex:1;height:44px;border-radius:8px;border:1px solid #c7cbdb;background:#fff;padding:0 12px;font-size:15px;color:#979db5;display:flex;align-items:center}
+[data-direction=a] .meta{font-size:13px;color:#676b89;margin:18px 0 6px}
+[data-direction=a] .group{background:#fff;border-radius:24px;padding:18px 16px 4px;margin-top:14px;box-shadow:0 1px 4px rgba(29,39,78,.08)}
+[data-direction=a] .gh{font-weight:700;font-size:26px;letter-spacing:-.02em}
+[data-direction=a] .gb{font-size:15px;color:#676b89;margin-top:2px;margin-bottom:4px}
+[data-direction=a] .rows .r+.r{border-top:1px solid #f0f1f5}
+[data-direction=a] .r .ic{background:#dce1e9}
+[data-direction=a] .r .sym{font-weight:600;font-size:16px}
+[data-direction=a] .r .sym em{font-style:normal;color:#979db5;font-weight:400}
+[data-direction=a] .pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:#f0f1f5;color:#676b89;margin-left:4px;vertical-align:2px}
+[data-direction=a] .r .why{font-size:13px;color:#676b89;margin-top:2px;line-height:1.35}
+[data-direction=a] .r .amt b{font-weight:600;font-size:16px;display:block}
+[data-direction=a] .r .amt span{font-size:13px;color:#979db5}
+[data-direction=a] .prac{background:#20294c;color:#fff;border-radius:24px;padding:18px;margin-top:16px}
+[data-direction=a] .prac h3{font-size:18px;font-weight:700}
+[data-direction=a] .prac p{font-size:15px;color:#c7cbdb;margin-top:6px;line-height:1.4}
+[data-direction=a] .prac .btn{margin-top:12px;justify-content:center;background:#fff;color:#20294c;border-color:#fff}
+[data-direction=a] .get{margin-top:14px;height:52px;border-radius:12px;background:#20294c;color:#fff;font:700 18px Figtree;display:flex;align-items:center;justify-content:center}
+[data-direction=a] .seeker{background:#fff;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;color:#0a2d67;margin-top:12px;box-shadow:0 1px 4px rgba(29,39,78,.1)}
+
+/* ---------- B: Cleanup ---------- */
+[data-direction=b] body{background:#fff;color:#000;font-family:Inter,sans-serif}
+[data-direction=b] .brand{font:800 18px Inter;display:flex;gap:8px;align-items:center}
+[data-direction=b] .brand i{width:22px;height:22px;border-radius:6px;border:2.5px solid #000;transform:rotate(-12deg);display:inline-block}
+[data-direction=b] .tag{font-weight:600;font-size:15px;margin-top:2px}
+[data-direction=b] .art{display:none}
+[data-direction=b] .total{margin-top:22px}
+[data-direction=b] .lab{display:none}
+[data-direction=b] .big{font-family:'Bricolage Grotesque';font-weight:800;font-size:50px;line-height:1.05;letter-spacing:-.02em}
+[data-direction=b] .big .hl{background:#bdff01;border-radius:999px;padding:0 12px;margin-left:-6px}
+[data-direction=b] .usd{font-weight:600;font-size:16px;margin-top:10px}
+[data-direction=b] .sub{font-weight:600;font-size:15px;margin-top:6px;line-height:1.45}
+[data-direction=b] .sub u{text-decoration-thickness:2px;text-underline-offset:3px}
+[data-direction=b] .ro{margin-top:10px;font-weight:600;font-size:15px;color:#444}
+[data-direction=b] .acts{margin-top:18px}
+[data-direction=b] .btn{height:44px;padding:0 18px;border-radius:999px;font:600 16px Inter;display:flex;align-items:center;background:#000;color:#fff}
+[data-direction=b] .btn.pri{background:#bdff01;color:#000}
+[data-direction=b] .look{margin-top:14px;border:4px dashed #000;border-radius:24px;background:#f3f4f6;padding:10px}
+[data-direction=b] .input{flex:1;height:40px;padding:0 6px;font-weight:600;font-size:15px;color:#555;display:flex;align-items:center}
+[data-direction=b] .look .btn{height:40px}
+[data-direction=b] .meta{font-weight:600;font-size:13px;color:#444;margin:18px 0 0}
+[data-direction=b] .group{margin-top:22px}
+[data-direction=b] .gh{display:inline-block;font:600 16px Inter;background:#000;color:#fff;border-radius:999px;padding:6px 14px}
+[data-direction=b] .group.on .gh{background:#bdff01;color:#000}
+[data-direction=b] .gb{font-weight:600;font-size:15px;margin:10px 0 4px}
+[data-direction=b] .rows{background:#f3f4f6;border-radius:12px;padding:0 12px}
+[data-direction=b] .rows .r+.r{border-top:1px solid #e5e7eb}
+[data-direction=b] .r .ic{background:#e5e7eb}
+[data-direction=b] .r .sym{font-weight:800;font-size:16px}
+[data-direction=b] .r .sym em{font-style:normal;color:#555;font-weight:600}
+[data-direction=b] .pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:#000;color:#fff;margin-left:4px;vertical-align:2px}
+[data-direction=b] .r .why{font-size:13px;font-weight:500;color:#333;margin-top:2px;line-height:1.35}
+[data-direction=b] .r .amt b{font-weight:800;font-size:16px;display:block}
+[data-direction=b] .r .amt span{font-size:13px;font-weight:600;color:#555}
+[data-direction=b] .prac{background:#bdff01;border-radius:24px;padding:18px;margin-top:18px}
+[data-direction=b] .prac h3{font-family:'Bricolage Grotesque';font-weight:800;font-size:24px}
+[data-direction=b] .prac p{font-weight:600;font-size:15px;margin-top:6px;line-height:1.45}
+[data-direction=b] .prac .btn{margin-top:12px;justify-content:center}
+[data-direction=b] .get{margin-top:16px;height:52px;border-radius:999px;background:#bdff01;color:#000;font:800 18px Inter;display:flex;align-items:center;justify-content:center}
+[data-direction=b] .seeker{border:2px solid #000;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:12px}
+
+/* ---------- C: Big Mail ---------- */
+[data-direction=c] body{background:#000;color:#fff;font-family:Roboto,system-ui,sans-serif}
+[data-direction=c] .brand{font:800 17px Archivo;font-stretch:125%;display:flex;gap:10px;align-items:center}
+[data-direction=c] .brand i{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#ff453a,#ff9f0a 55%,#ffd60a);display:inline-block}
+[data-direction=c] .tag{font-weight:500;font-size:16px;margin-top:4px;background:linear-gradient(90deg,#ff453a,#ff9f0a 50%,#ffd60a);-webkit-background-clip:text;color:transparent;width:max-content}
+[data-direction=c] .art{display:none}
+[data-direction=c] .total{margin-top:26px}
+[data-direction=c] .lab{display:inline-block;font-size:13px;color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:4px 12px;margin-bottom:14px}
+[data-direction=c] .lab b{display:none}
+[data-direction=c] .big{font-family:Archivo;font-stretch:125%;font-weight:800;font-size:46px;line-height:1.02;letter-spacing:-.01em}
+[data-direction=c] .usd{font-weight:500;font-size:18px;margin-top:10px;color:#ff9f0a}
+[data-direction=c] .sub{font-size:15px;color:rgba(255,255,255,.62);margin-top:8px;line-height:1.45}
+[data-direction=c] .ro{margin-top:10px;font-size:15px;color:rgba(255,255,255,.62)}
+[data-direction=c] .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+[data-direction=c] .tile{background:#1c1c1e;border-radius:14px;padding:10px 12px}
+[data-direction=c] .tile .d{width:22px;height:22px;border-radius:50%;display:block;margin-bottom:6px}
+[data-direction=c] .tile b{font:800 22px Archivo;font-stretch:125%;display:block}
+[data-direction=c] .tile span{font-size:13px;color:rgba(255,255,255,.7)}
+[data-direction=c] .acts{margin-top:16px}
+[data-direction=c] .btn{height:44px;padding:0 16px;border-radius:999px;font:500 16px Roboto;display:flex;align-items:center;background:#1c1c1e;color:#fff}
+[data-direction=c] .btn.pri{background:#ff9f0a;color:#000;font-weight:700}
+[data-direction=c] .look{margin-top:10px}
+[data-direction=c] .input{flex:1;height:44px;border-radius:12px;background:#1c1c1e;padding:0 14px;font-size:15px;color:rgba(255,255,255,.45);display:flex;align-items:center}
+[data-direction=c] .meta{font-size:13px;color:rgba(255,255,255,.55);margin:18px 0 0}
+[data-direction=c] .group{margin-top:22px}
+[data-direction=c] .gh{font:800 24px Archivo;font-stretch:125%}
+[data-direction=c] .gb{font-size:15px;color:rgba(255,255,255,.62);margin:4px 0 10px;line-height:1.4}
+[data-direction=c] .rows{background:#1c1c1e;border-radius:20px;padding:0 14px}
+[data-direction=c] .rows .r+.r{border-top:1px solid rgba(255,255,255,.08)}
+[data-direction=c] .r .ic{background:#3a3a3c}
+[data-direction=c] .r .sym{font-weight:500;font-size:16px}
+[data-direction=c] .r .sym em{font-style:normal;color:rgba(255,255,255,.5)}
+[data-direction=c] .pill{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;margin-left:4px;vertical-align:2px;background:rgba(255,69,58,.18);color:#ff6961}
+[data-direction=c] .r .why{font-size:13px;color:rgba(255,255,255,.6);margin-top:2px;line-height:1.35}
+[data-direction=c] .r .amt b{font-weight:500;font-size:16px;display:block;color:#ffd60a}
+[data-direction=c] .r .amt span{font-size:13px;color:rgba(255,255,255,.5)}
+[data-direction=c] .prac{background:linear-gradient(135deg,#ff453a,#ff9f0a 60%,#ffd60a);color:#000;border-radius:20px;padding:18px;margin-top:16px}
+[data-direction=c] .prac h3{font:800 19px Archivo;font-stretch:125%}
+[data-direction=c] .prac p{font-size:15px;font-weight:500;margin-top:6px;line-height:1.4}
+[data-direction=c] .prac .btn{margin-top:12px;justify-content:center;background:#000;color:#fff}
+[data-direction=c] .get{margin-top:16px;height:52px;border-radius:999px;background:#ff9f0a;color:#000;font:700 18px Roboto;display:flex;align-items:center;justify-content:center}
+[data-direction=c] .seeker{background:#1c1c1e;border-radius:12px;padding:10px 12px;font-size:14px;color:#fff;margin-top:12px;border-left:4px solid #bf5af2}
+.tiles{display:none}[data-direction=c] .tiles{display:grid}
+
+/* widget frame */
+.home{width:412px;height:420px;padding:40px 20px;background:#0e1420;display:flex;align-items:center;justify-content:center}
+.w{width:300px;height:190px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+[data-direction=a] .w{background:#fff;border-radius:24px;color:#20294c;font-family:Figtree}
+[data-direction=a] .w .t{font-size:14px;font-weight:600;color:#676b89}[data-direction=a] .w .n{font:700 34px Figtree;letter-spacing:-.03em}[data-direction=a] .w .c{font-size:14px;color:#20294c}[data-direction=a] .w .s{font-size:12px;color:#676b89}
+[data-direction=b] .w{background:#bdff01;border-radius:24px;color:#000;font-family:Inter}
+[data-direction=b] .w .t{font-size:14px;font-weight:800}[data-direction=b] .w .n{font:800 34px 'Bricolage Grotesque'}[data-direction=b] .w .c{font-size:14px;font-weight:600}[data-direction=b] .w .s{font-size:12px;font-weight:600}
+[data-direction=c] .w{background:#1c1c1e;border-radius:22px;color:#fff;font-family:Roboto}
+[data-direction=c] .w .t{font:800 13px Archivo;font-stretch:125%;color:#ff9f0a}[data-direction=c] .w .n{font:800 30px Archivo;font-stretch:125%}[data-direction=c] .w .c{font-size:14px;color:rgba(255,255,255,.75)}[data-direction=c] .w .s{font-size:12px;color:rgba(255,255,255,.5)}
+</style>
+<script>
+const q=new URLSearchParams(location.search);document.documentElement.dataset.direction=q.get('direction')||'a';window.FRAME=q.get('frame')||'first';
+</script>
+</head><body>
+<div id="first" class="app">
+  <div class="brand"><i></i>Rent Back</div>
+  <div class="tag">Dead tokens out, SOL back.</div>
+  <img class="art" src="../img/junk-pile.png" alt="" onerror="this.style.visibility='hidden'">
+  <div class="total">
+    <div class="lab"><b></b>Sample: a busy public trader wallet, read-only · 3iQr…1Fyp</div>
+    <div class="big"><span class="hl">0.30 SOL</span> back</div>
+    <div class="usd">about $16.59 at Coingecko's SOL price</div>
+    <div class="sub">0.21 from closing 116 accounts (110 already empty) · 0.0942 from tokens you keep, whose deposits are above today's rent</div>
+    <div class="sub">6 of the 32 tokens it still holds are dead, unlisted or spam</div>
+    <div class="tiles"><div class="tile"><i class="d" style="background:#ff453a"></i><b>116</b><span>Close</span></div><div class="tile"><i class="d" style="background:#30d158"></i><b>113</b><span>Keep</span></div><div class="tile"><i class="d" style="background:#ff9f0a"></i><b>6</b><span>dead of 32 held</span></div></div>
+    <div class="ro">Connect this wallet to get it back.</div>
+  </div>
+  <div class="row acts"><div class="btn pri">Connect wallet</div><div class="btn">Practice on devnet</div></div>
+  <div class="row look"><div class="input">Look up any wallet address</div><div class="btn">Check</div></div>
+  <div class="group on">
+    <div class="gh">Close · 116</div>
+    <div class="gb">Dead, spam or empty. Closing returns the whole deposit.</div>
+    <div class="rows">
+      <div class="r"><i class="ic"></i><div class="mid"><div class="sym">CLUG <em>(2VLx…jBzA)</em><span class="pill">dead</span></div><div class="why">Only $0.4402 of liquidity left in its pools · Your CLUG is worth $0.0000</div></div><div class="amt"><b>+0.0020</b><span>tap to skip</span></div></div>
+      <div class="r"><i class="ic"></i><div class="mid"><div class="sym">Intismeran <em>(ExDP…9wqN)</em><span class="pill">dead</span></div><div class="why">Only $1.21 of liquidity left in its pools · Your Intismeran is worth $0.0000</div></div><div class="amt"><b>+0.0020</b><span>tap to skip</span></div></div>
+      <div class="r"><i class="ic"></i><div class="mid"><div class="sym">CYBERLEEK <em>(7yMD…1s6c)</em><span class="pill">stale</span></div><div class="why">No trades in the last 24 hours · Your CYBERLEEK is worth $0.0000</div></div><div class="amt"><b>+0.0020</b><span>tap to skip</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="practice" class="app">
+  <div class="brand"><i></i>Rent Back</div>
+  <div class="tag">Dead tokens out, SOL back.</div>
+  <div class="total">
+    <div class="lab"><b></b>Practice wallet on devnet · APaE…pGm6</div>
+    <div class="big"><span class="hl">0.0008 SOL</span> back</div>
+    <div class="usd">about $0.04 at Coingecko's SOL price</div>
+    <div class="sub">0.0008 from closing 1 account (1 already empty)</div>
+    <div class="sub">2 of the 4 tokens it still holds are dead, unlisted or spam</div>
+    <div class="get">Get 0.0008 SOL back</div>
+  </div>
+  <div class="row acts"><div class="btn">Disconnect APaE…pGm6</div><div class="btn">Back to mainnet</div></div>
+  <div class="prac">
+    <h3>Practice mode (devnet)</h3>
+    <p>Spam alerts: an airdrop of a token no exchange lists sets off the same alert your own wallet gets on the lock screen.</p>
+    <div class="btn">Airdrop me a junk token</div>
+  </div>
+  <div class="seeker">Seeker wallet: it holds a Seeker Genesis Token, which Rent Back never touches.</div>
+  <div class="group on">
+    <div class="gh">Close · 1 of 3</div>
+    <div class="gb">Dead, spam or empty. Closing returns the whole deposit.</div>
+    <div class="rows">
+      <div class="r"><i class="ic"></i><div class="mid"><div class="sym">$WIF (practice copy)<span class="pill">empty</span></div><div class="why">Empty account: nothing left in it</div></div><div class="amt"><b>+0.0008</b><span>tap to skip</span></div></div>
+      <div class="r" style="opacity:.45"><i class="ic"></i><div class="mid"><div class="sym">66h4…6Edq<span class="pill">unlisted</span></div><div class="why">Coingecko tracks no pool for this token on any DEX</div></div><div class="amt"><b>+0.0008</b><span>tap to include</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="widget" class="home">
+  <div class="w"><div class="t">Rent Back</div><div><div class="n">0.30 SOL back</div><div class="c">115 to close · 113 kept</div></div><div class="s">Sample wallet · just now · data from CoinGecko</div></div>
+</div>
+<script>for(const id of ['first','practice','widget'])document.getElementById(id).classList.toggle('hidden',id!==FRAME)</script>
+</body></html>

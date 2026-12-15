@@ -1,7 +1,7 @@
 {
   "expo": {
     "scheme": "rentback",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "orientation": "default",
     "web": {
       "output": "static"
@@ -12,7 +12,12 @@
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
-      "package": "fun.rentback.app"
+      "package": "fun.rentback.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#f0f1f5"
+      },
+      "backgroundColor": "#f0f1f5"
     },
     "plugins": [
       [
@@ -42,8 +47,27 @@
           ]
         }
       ],
-      "expo-notifications",
-      "./plugins/withDappStoreSigning.js"
-    ]
+      "./plugins/withDappStoreSigning.js",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#20294c"
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Figtree-Regular.ttf",
+            "./assets/fonts/Figtree-Medium.ttf",
+            "./assets/fonts/Figtree-SemiBold.ttf",
+            "./assets/fonts/Figtree-Bold.ttf"
+          ]
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#f0f1f5"
   }
 }

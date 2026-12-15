@@ -1,2 +1,25 @@
 @import 'tailwindcss';
 @import 'uniwind';
+
+/* Rent Back look: Fold's system (fold.money), measured in design/refs/fold.
+   Navy ink, never black; pale grey page; white cards with a soft navy shadow; Figtree for GT Walsheim. */
+@theme {
+  --color-page: #f0f1f5;
+  --color-card: #ffffff;
+  --color-ink: #20294c;
+  --color-ink-2: #676b89;
+  --color-ink-3: #676b89;
+  --color-deep: #0a2d67;
+  --color-rule: #dddfe9;
+  --color-edge: #c7cbdb;
+  --color-field: #858aa4;
+  --color-tint: #f0f1f5;
+  --color-blue: #459af8;
+  --color-ok: #1f8a4c;
+  --color-bad: #c2353b;
+
+  --font-body: 'Figtree-Regular';
+  --font-med: 'Figtree-Medium';
+  --font-semi: 'Figtree-SemiBold';
+  --font-head: 'Figtree-Bold';
+}

@@ -1,0 +1,9 @@
+# Fold (fold.money): system, in our words
+
+- Type: GT Walsheim Pro everywhere (paid). Free match: Figtree (closest round geometric with the same flat terminals). Display 100px/700, line height 0.85, tracking -0.03em, navy. Section heads 64px/700. Body 24px/400 at 1.5. Small UI 14 to 18px/600. Sentence case, no tracked caps on headings.
+- Colour roles: page #ffffff with large #f0f1f5 bands (the hero sits on #f0f1f5); ink #20294c (navy, never black); muted #676b89; faint #979db5; deep link #0a2d67; one blue accent #459af8 for links and the chart line, a green line in charts; navy #20294c as a solid panel colour (the recurring-payments calendar). Lines #c7cbdb and #dddfe9.
+- Space and layout: narrow centred column (592px), gaps 8/12/16/24. Hero centred, illustration above the headline, product below.
+- Shape and depth: cards 24px corners on #f0f1f5 with no border, white cards at 12px with a soft navy shadow (0 9px 25px #21294a1f); buttons 8px corners, #f0f1f5 fill, 1px #c7cbdb edge, small shadow; pills for nav chips.
+- Components: chip buttons with an icon (iOS app / Android app); white data cards with a label row (small icon + label), a big number (₹3,49,904) and a green trend line; list rows with a bank logo, name, masked number and amount right-aligned; navy panel for the calendar.
+- Imagery and motion: a hand-drawn sticker collage of spending objects crowning the headline (ink outlines, marker fills, pencil grain). Short 0.1 to 0.15s transitions.
+- Our structure is our own (a one-screen phone tool), so the first screen uses: the illustration slot (our own tipped-out wallet junk, hand-drawn in the same style) above the big number; the display type for "0.30 SOL back"; Fold's white data card with label row for the total; its chip buttons for Connect / Practice; its list rows for token rows; its navy panel for the practice-mode panel. Left out on purpose: QR codes, corner nav chips (a phone app has no site nav).
