@@ -10,6 +10,9 @@ const rpc = createSolanaRpc(process.env.MAINNET_RPC_URL ?? 'https://api.mainnet-
 export async function addressFor(name: string): Promise<string | null> {
   let n: string
   try { n = normalizeSkrName(name) } catch { throw new HttpError(400, 'not a .skr name') }
-  try { return (await resolveSkrDomain(rpc, n))?.owner?.toString() ?? null }
-  catch { throw new HttpError(503, 'could not reach Solana to read the name') }
+  try { return (await resolveSkrDomain(rpc, n, { abortSignal: AbortSignal.timeout(5000) }))?.owner?.toString() ?? null }
+  catch (e: any) {
+    if (/NFT-wrapped/i.test(String(e?.message))) throw new HttpError(422, 'that .skr name is wrapped as an NFT, which Rent Back cannot read yet')
+    throw new HttpError(503, 'could not reach Solana to read the name')
+  }
 }

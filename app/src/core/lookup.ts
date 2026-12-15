@@ -19,6 +19,6 @@ export async function resolveLookup(input: string, proxy = PROXY_URL): Promise<{
   const r = await fetch(`${proxy}/api/skr?name=${encodeURIComponent(p.skr)}`)
   if (r.status === 404) throw new Error(`No wallet holds ${p.skr}.`)
   const body = await r.json().catch(() => ({}))
-  if (!r.ok || !body.owner) throw new Error(`Could not look up ${p.skr}: ${body.error ?? r.status}`)
+  if (!r.ok || typeof body.owner !== 'string' || !ADDRESS.test(body.owner)) throw new Error(`Could not look up ${p.skr}: ${body.error ?? r.status}`)
   return { address: body.owner, name: p.skr }
 }
