@@ -9,7 +9,7 @@ const date = (iso: string) => { const [, m, d] = iso.split('-').map(Number); ret
 
 export function historyLine(h: History | null) {
   if (!h) return 'Coingecko has no price history for it: no pool has traded it'
-  const span = `(last ${h.days} days)`
+  const span = h.days === 1 ? "(last day)" : `(last ${h.days} days)`
   if (h.dropPct < 0.05) return `Coingecko: at its high of ${usd(h.peakUsd)} ${span}`
   return `Coingecko: down ${h.dropPct.toFixed(1)}% from its high of ${usd(h.peakUsd)} on ${date(h.peakAt)} ${span}`
 }
