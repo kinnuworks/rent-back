@@ -1,0 +1,49 @@
+// Offline: transactions that pretend to be a Jupiter sell must be refused before the wallet sees them.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { AccountRole, address, appendTransactionMessageInstructions, compileTransaction, createTransactionMessage, pipe,
+  setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash, type Blockhash } from '@solana/kit'
+import { checkSwap } from './sell.ts'
+
+const OWNER = '3iQrz4D75VyXTEEJPXQcXha114D9wcTJKJ7aHuVM1Fyp'
+const THIEF = 'Fw1piYxupxhnaXwegWZ36W3UoyWr8SU5tMPZTMSLbYEy'
+const JUP = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4'
+const TOKEN = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
+const SYSTEM = '11111111111111111111111111111111'
+const ACCT = 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm'
+
+function tx(ixs: { programAddress: string; accounts: { address: string; role: AccountRole }[]; data: number[] }[]) {
+  const m = pipe(createTransactionMessage({ version: 0 }), (m) => setTransactionMessageFeePayer(address(OWNER), m),
+    (m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: '11111111111111111111111111111111' as Blockhash, lastValidBlockHeight: 1n }, m),
+    (m) => appendTransactionMessageInstructions(ixs.map((i) => ({ programAddress: address(i.programAddress), accounts: i.accounts.map((a) => ({ address: address(a.address), role: a.role })), data: new Uint8Array(i.data) })), m))
+  return compileTransaction(m as any)
+}
+const jup = { programAddress: JUP, accounts: [{ address: OWNER, role: AccountRole.WRITABLE_SIGNER }], data: [1, 2, 3] }
+const u64 = (n: number) => { const b = new Array(8).fill(0); let v = BigInt(n); for (let i = 0; i < 8; i++) { b[i] = Number(v & 255n); v >>= 8n } return b }
+
+test('a plain SOL transfer to another address is refused', () => {
+  const t = tx([{ programAddress: SYSTEM, accounts: [{ address: OWNER, role: AccountRole.WRITABLE_SIGNER }, { address: THIEF, role: AccountRole.WRITABLE }], data: [2, 0, 0, 0, ...u64(5e9)] }])
+  assert.throws(() => checkSwap(t, OWNER), /refused/)
+})
+
+test('a SOL transfer hidden next to a real Jupiter call is refused', () => {
+  const t = tx([jup, { programAddress: SYSTEM, accounts: [{ address: OWNER, role: AccountRole.WRITABLE_SIGNER }, { address: THIEF, role: AccountRole.WRITABLE }], data: [2, 0, 0, 0, ...u64(5e9)] }])
+  assert.throws(() => checkSwap(t, OWNER), /refused/)
+})
+
+test('a token Approve or SetAuthority from the owner is refused', () => {
+  const approve = tx([jup, { programAddress: TOKEN, accounts: [{ address: ACCT, role: AccountRole.WRITABLE }, { address: THIEF, role: AccountRole.READONLY }, { address: OWNER, role: AccountRole.WRITABLE_SIGNER }], data: [4, ...u64(1)] }])
+  assert.throws(() => checkSwap(approve, OWNER), /refused/)
+  const setAuth = tx([jup, { programAddress: TOKEN, accounts: [{ address: ACCT, role: AccountRole.WRITABLE }, { address: OWNER, role: AccountRole.WRITABLE_SIGNER }], data: [6, 2, 1, ...Array(32).fill(7)] }])
+  assert.throws(() => checkSwap(setAuth, OWNER), /refused/)
+})
+
+test('a transaction with no Jupiter call is refused', () => {
+  assert.throws(() => checkSwap(tx([{ programAddress: 'ComputeBudget111111111111111111111111111111', accounts: [], data: [2, 0, 0, 0, 0] }]), OWNER), /refused/)
+})
+
+test('closing the wrapped-SOL account back to the owner after the swap is allowed; closing it to someone else is not', () => {
+  const close = (dest: string) => tx([jup, { programAddress: TOKEN, accounts: [{ address: ACCT, role: AccountRole.WRITABLE }, { address: dest, role: AccountRole.WRITABLE }, { address: OWNER, role: AccountRole.WRITABLE_SIGNER }], data: [9] }])
+  assert.doesNotThrow(() => checkSwap(close(OWNER), OWNER))
+  assert.throws(() => checkSwap(close(THIEF), OWNER), /refused/)
+})
