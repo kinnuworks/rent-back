@@ -32,3 +32,11 @@ async function getFrom(proxy: string, path: string) {
   return j.tokens
 }
 
+
+/** SOL's USD price from Coingecko onchain data (the wrapped SOL token), the yardstick for swap quotes. */
+export async function solUsd(proxy = PROXY_URL): Promise<number> {
+  const rows = await getFrom(proxy, `/api/market?mints=So11111111111111111111111111111111111111112`)
+  const p = rows?.So11111111111111111111111111111111111111112?.priceUsd
+  if (!p) throw new Error('Coingecko data unavailable: no SOL price')
+  return p
+}

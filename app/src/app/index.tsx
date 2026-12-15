@@ -5,7 +5,8 @@ import { address, compileTransaction, type Blockhash } from '@solana/kit'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { formatError } from '../utils/format-error'
 import { gradeWallet } from '../core/run.ts'
-import { PROXY_URL } from '../core/market.ts'
+import { PROXY_URL, solUsd } from '../core/market.ts'
+import { coingeckoLamports, sellQuote, shortfall, WARN_SHORTFALL, type SellQuote } from '../core/sell.ts'
 import { rpcFor, useNetwork } from '../core/network.tsx'
 import { solBack, type Grade } from '../core/grade.ts'
 import { batch, buildMessage, createNoopSigner, steps } from '../core/plan.ts'
@@ -21,12 +22,13 @@ const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`
 const TITLES = { close: 'Close', sell: 'Sell first', keep: 'Keep', skip: "Can't touch" } as const
 const BLURB = {
   close: 'Dead, spam or empty. Closing returns the whole deposit.',
-  sell: 'Still worth something. Sell it in your wallet, then close it here.',
+  sell: 'Still worth $1 or more. Sell it for SOL first (Jupiter quote, checked against the Coingecko price), then close it.',
   keep: 'Alive. The token stays; any deposit above today’s rent minimum comes back.',
   skip: 'Frozen by the issuer.',
 } as const
 
 type Result = Awaited<ReturnType<typeof gradeWallet>>
+type Offer = { g: Grade; q: SellQuote | null; cg: number; gap: number | null; why?: string; on: boolean }
 
 export default function Home() {
   const { account, connect, disconnect, signAndSendTransactions } = useMobileWallet()
@@ -37,13 +39,14 @@ export default function Home() {
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState<string[]>([])
+  const [offers, setOffers] = useState<Offer[] | null>(null)
   const { network, setNetwork } = useNetwork()
   const [copies, setCopies] = useState<Record<string, string | null> | null>(null)
   const rpcUrl = rpcFor(network)
   const explorer = (s: string) => `https://solscan.io/tx/${s}${network === 'devnet' ? '?cluster=devnet' : ''}`
 
   const load = useCallback(async (owner: string) => {
-    setBusy('Reading the wallet and Coingecko data…'); setError(null); setSent([]); setExcluded(new Set())
+    setBusy('Reading the wallet and Coingecko data…'); setError(null); setSent([]); setExcluded(new Set()); setOffers(null)
     try {
       const r = await gradeWallet(owner, rpcUrl, undefined, network === 'devnet' ? copies ?? {} : undefined)
       setResult(r)
@@ -81,6 +84,37 @@ export default function Home() {
       setSent((sigs as unknown as string[]).map(String))
       setBusy('Sent. Re-reading the wallet…')
       await new Promise((r) => setTimeout(r, 4000))
+      await load(target)
+    } catch (e) { setError(formatError(e)) } finally { setBusy(null) }
+  }
+
+  async function quoteSells(items: Grade[]) {
+    setBusy(`Getting Jupiter quotes for ${items.length} token${items.length > 1 ? 's' : ''}…`); setError(null)
+    try {
+      const usd = await solUsd()
+      const out: Offer[] = []
+      for (const g of items) {
+        const cg = g.market ? coingeckoLamports(g.holding.uiAmount, g.market.priceUsd, usd) : 0
+        try {
+          const q = await sellQuote(g.holding, target)
+          const gap = shortfall(q.outLamports, cg)
+          out.push({ g, q, cg, gap, on: gap === null || gap <= WARN_SHORTFALL })
+        } catch (e) { out.push({ g, q: null, cg, gap: null, why: formatError(e), on: false }) }
+      }
+      setOffers(out)
+    } catch (e) { setError(formatError(e)) } finally { setBusy(null) }
+  }
+
+  async function sellChosen() {
+    const picked = (offers ?? []).filter((o) => o.on && o.q)
+    if (!picked.length) return
+    setBusy(`Approve ${picked.length} swap${picked.length > 1 ? 's' : ''} in your wallet…`); setError(null)
+    try {
+      const { context } = await rpc(rpcUrl, 'getLatestBlockhash', [{ commitment: 'confirmed' }])
+      const sigs = await signAndSendTransactions(picked.map((o) => o.q!.tx), BigInt(context.slot))
+      setSent((sigs as unknown as string[]).map(String)); setOffers(null)
+      setBusy('Sold. Re-reading the wallet: the emptied accounts move to Close…')
+      await new Promise((r) => setTimeout(r, 5000))
       await load(target)
     } catch (e) { setError(formatError(e)) } finally { setBusy(null) }
   }
@@ -181,6 +215,27 @@ export default function Home() {
               {items.slice(0, 60).map((g) => <Row key={g.holding.account} g={g} off={excluded.has(g.holding.account)}
                 onToggle={g.action === 'close' || g.action === 'keep' ? () => setExcluded((s) => { const n = new Set(s); n.has(g.holding.account) ? n.delete(g.holding.account) : n.add(g.holding.account); return n }) : undefined} />)}
               {items.length > 60 ? <Text className="text-gray-500">and {items.length - 60} more</Text> : null}
+              {a === 'sell' && mine && network === 'mainnet' && !offers ? (
+                <Pressable testID="quote-sells" onPress={() => void quoteSells(items)} className="bg-blue-600 mt-3 px-4 py-3 rounded-xl items-center">
+                  <Text className="text-white font-bold">Get sell quotes</Text>
+                </Pressable>
+              ) : null}
+              {a === 'sell' && offers ? (
+                <View className="mt-3 rounded-2xl border border-gray-200 dark:border-gray-800 p-3">
+                  {offers.map((o) => (
+                    <Pressable key={o.g.holding.account} disabled={!o.q} onPress={() => setOffers((l) => l!.map((x) => x === o ? { ...x, on: !x.on } : x))} className={`py-2 border-b border-gray-100 dark:border-gray-900 ${o.on ? '' : 'opacity-50'}`}>
+                      <Text className="font-semibold text-gray-900 dark:text-white">{o.g.market?.symbol ?? short(o.g.holding.mint)} {o.q ? `→ ${sol(o.q.outLamports)} SOL` : ''}</Text>
+                      <Text className="text-xs text-gray-500">
+                        {o.q ? `Jupiter via ${o.q.route || 'best route'} · Coingecko value ${sol(o.cg)} SOL` : `Can't sell: ${o.why}`}
+                        {o.gap !== null && o.gap > WARN_SHORTFALL ? ` · pays ${Math.round(o.gap * 100)}% less than Coingecko's price, left out (tap to include)` : ''}
+                      </Text>
+                    </Pressable>
+                  ))}
+                  <Pressable testID="sell" onPress={() => void sellChosen()} className="bg-green-600 mt-3 px-4 py-3 rounded-xl items-center">
+                    <Text className="text-white font-bold">Sell {offers.filter((o) => o.on && o.q).length} for {sol(offers.filter((o) => o.on && o.q).reduce((t, o) => t + o.q!.outLamports, 0))} SOL</Text>
+                  </Pressable>
+                </View>
+              ) : null}
             </View>
           ) : null)}
           <Text className="text-xs text-gray-500 mt-4">Prices, liquidity, volume and token checks: data from CoinGecko (coingecko.com). Accounts: Solana mainnet.</Text>
