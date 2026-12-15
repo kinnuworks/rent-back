@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { generateKeyPairSigner, createSolanaRpc } from '@solana/kit'
-import { givePractice, PRACTICE_SET } from './practice.ts'
+import { givePractice, giveJunk, PRACTICE_SET } from './practice.ts'
 
 test('a fresh wallet gets every practice token and fee money on devnet', { timeout: 120_000 }, async () => {
   const w = await generateKeyPairSigner()
@@ -13,4 +13,15 @@ test('a fresh wallet gets every practice token and fee money on devnet', { timeo
   assert.ok(bal.value >= 20_000_000n)
   const accts = await rpc.getTokenAccountsByOwner(w.address, { programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' as any }, { encoding: 'jsonParsed', commitment: 'confirmed' }).send()
   assert.equal(accts.value.length, PRACTICE_SET.length)
+})
+
+test('a junk airdrop lands one token no DEX lists, and only once an hour per wallet', { timeout: 120_000 }, async () => {
+  const w = await generateKeyPairSigner()
+  const r = await giveJunk(w.address)
+  assert.equal(r.tokens.length, 1)
+  assert.equal(r.tokens[0].copyOf, null)
+  const rpc = createSolanaRpc('https://api.devnet.solana.com')
+  const accts = await rpc.getTokenAccountsByOwner(w.address, { programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' as any }, { encoding: 'jsonParsed', commitment: 'confirmed' }).send()
+  assert.equal(accts.value.length, 1)
+  await assert.rejects(giveJunk(w.address), /last hour/)
 })
