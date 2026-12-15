@@ -145,6 +145,8 @@ export default function Home() {
   }
 
   const groups = (['close', 'sell', 'keep', 'skip'] as const).map((a) => ({ a, items: (result?.grades ?? []).filter((g) => g.action === a) }))
+  const mintCount = new Map<string, number>()
+  for (const g of result?.grades ?? []) mintCount.set(g.holding.mint, (mintCount.get(g.holding.mint) ?? 0) + 1)
 
   return (
     <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerClassName="px-5 pt-14 pb-16">
@@ -206,9 +208,14 @@ export default function Home() {
             <Text testID="total" className="text-4xl font-extrabold text-gray-900 dark:text-white">{sol(totals.totalLamports)} SOL back</Text>
             {usd ? <Text className="text-gray-600 dark:text-gray-300">about ${((totals.totalLamports / 1e9) * usd).toFixed(2)} at Coingecko's SOL price</Text> : null}
             <Text className="text-gray-600 dark:text-gray-300 mt-1">
-              {sol(totals.closeLamports)} from closing {groups[0].items.filter((g) => !excluded.has(g.holding.account)).length} accounts · {sol(totals.trimLamports)} trimmed from tokens you keep
+              {(() => {
+                const closing = groups[0].items.filter((g) => !excluded.has(g.holding.account))
+                const empty = closing.filter((g) => g.label === 'empty').length
+                const close = `${sol(totals.closeLamports)} from closing ${closing.length} account${closing.length === 1 ? '' : 's'}${empty ? ` (${empty} already empty)` : ''}`
+                return totals.trimLamports > 0 ? `${close} · ${sol(totals.trimLamports)} from tokens you keep, whose deposits are above today's rent` : close
+              })()}
             </Text>
-            {(() => { const d = deadShare(result.grades); return d.held ? <Text testID="dead-share" className="text-gray-600 dark:text-gray-300 mt-1">{d.dead} of the {d.held} tokens this wallet holds are dead, unlisted or spam</Text> : null })()}
+            {(() => { const d = deadShare(result.grades); return d.held ? <Text testID="dead-share" className="text-gray-600 dark:text-gray-300 mt-1">{d.dead} of the {d.held} tokens it still holds are dead, unlisted or spam</Text> : null })()}
             {mine && totals.totalLamports > 0 ? (
               <Pressable testID="get-back" onPress={() => void getItBack()} className="bg-green-600 mt-3 px-4 py-3 rounded-xl items-center">
                 <Text className="text-white font-bold text-lg">Get {sol(totals.totalLamports)} SOL back</Text>
@@ -225,9 +232,9 @@ export default function Home() {
 
           {groups.map(({ a, items }) => items.length ? (
             <View key={a} className="mb-5">
-              <Text className="text-xl font-bold text-gray-900 dark:text-white">{TITLES[a]} · {items.length}</Text>
+              <Text className="text-xl font-bold text-gray-900 dark:text-white">{TITLES[a]} · {(() => { const on = items.filter((g) => !excluded.has(g.holding.account)).length; return on === items.length ? items.length : `${on} of ${items.length}` })()}</Text>
               <Text className="text-gray-500 mb-2">{BLURB[a]}</Text>
-              {items.slice(0, 60).map((g) => <Row key={g.holding.account} g={g} off={excluded.has(g.holding.account)}
+              {items.slice(0, 60).map((g) => <Row key={g.holding.account} g={g} twin={(mintCount.get(g.holding.mint) ?? 0) > 1} off={excluded.has(g.holding.account)}
                 onToggle={g.action === 'close' || g.action === 'keep' ? () => setExcluded((s) => { const n = new Set(s); n.has(g.holding.account) ? n.delete(g.holding.account) : n.add(g.holding.account); return n }) : undefined} />)}
               {items.length > 60 ? <Text className="text-gray-500">and {items.length - 60} more</Text> : null}
               {a === 'sell' && mine && network === 'mainnet' && !offers ? (
@@ -261,14 +268,15 @@ export default function Home() {
   )
 }
 
-function Row({ g, off, onToggle }: { g: Grade; off: boolean; onToggle?: () => void }) {
+// twin: the wallet has more than one account for this token, so the row names its account to tell them apart.
+function Row({ g, twin, off, onToggle }: { g: Grade; twin?: boolean; off: boolean; onToggle?: () => void }) {
   const m = g.market as (Grade['market'] & { imageUrl?: string | null }) | null
   return (
     <Pressable onPress={onToggle} className={`flex-row items-center gap-3 py-2 border-b border-gray-100 dark:border-gray-900 ${off ? 'opacity-40' : ''}`}>
       {m?.imageUrl ? <Image source={{ uri: m.imageUrl }} className="w-8 h-8 rounded-full" /> : <View className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-800" />}
       <View className="flex-1">
         <Text className="font-semibold text-gray-900 dark:text-white">{m?.symbol ?? short(g.holding.mint)} <Text className="text-gray-500 font-normal">{g.label}</Text></Text>
-        <Text className="text-gray-500 text-xs">{g.reasons.join(' · ')}</Text>
+        <Text className="text-gray-500 text-xs">{[...(twin ? [`one of several accounts for this token: ${short(g.holding.account)}`] : []), ...g.reasons].join(' · ')}</Text>
       </View>
       <View className="items-end">
         <Text className="text-gray-900 dark:text-white">{g.lamportsBack ? `+${sol(g.lamportsBack)}` : ''}</Text>
