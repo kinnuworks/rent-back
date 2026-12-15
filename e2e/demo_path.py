@@ -36,6 +36,15 @@ try:
     groups = [x for x in t if re.match(r"^(Close|Sell first|Keep|Can't touch) · \d+( of \d+)?$", x)]
     if not groups: raise SystemExit(f"FAIL: no graded groups on the first screen: {t[:25]}")
     print("first screen:", hit[0], "|", ", ".join(groups))
+    # A listed token's Coingecko price history opens on tap, on the same screen.
+    for _ in range(6):
+        m = re.search(r'text="Price history"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', ui())
+        if m: break
+        adb("shell", "input", "swipe", "540", "1700", "540", "700", "400"); time.sleep(1.5)
+    if not m: raise SystemExit("FAIL: no Price history link on any token row")
+    x1, y1, x2, y2 = map(int, m.groups()); adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+    hit, _ = wait_for(r"^Coingecko(:| has no price history)", 60)
+    shot("02-price-history.png"); print("price history:", hit[0])
     if "Pantry" not in adb("shell", "dumpsys", "appwidget"): raise SystemExit("FAIL: widget provider not registered")
     print("widget provider: registered")
 finally:
