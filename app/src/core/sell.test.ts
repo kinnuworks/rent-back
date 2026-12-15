@@ -17,7 +17,7 @@ test('shortfall compares the swap quote with the Coingecko value', () => {
 test('live: a Jupiter sell quote and an unsigned swap transaction for the owner', async () => {
   const owner = '3iQrz4D75VyXTEEJPXQcXha114D9wcTJKJ7aHuVM1Fyp'
   const h: Holding = {
-    account: 'x', mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', program: 'token',
+    account: 'HtDKAs2UMQzMx66cwwuUPEVX24u1NGD6drFU86gS1swy', mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', program: 'token',
     rawAmount: '100000000000', uiAmount: 1_000_000, decimals: 5, lamports: 2039280, space: 165, frozen: false,
   }
   const q = await sellQuote(h, owner)
@@ -29,7 +29,7 @@ test('live: a Jupiter sell quote and an unsigned swap transaction for the owner'
 test('live: a swap built for someone else, or calling an unknown program, is refused before the wallet sees it', async () => {
   const owner = '3iQrz4D75VyXTEEJPXQcXha114D9wcTJKJ7aHuVM1Fyp'
   const h: Holding = {
-    account: 'x', mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', program: 'token',
+    account: 'HtDKAs2UMQzMx66cwwuUPEVX24u1NGD6drFU86gS1swy', mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', program: 'token',
     rawAmount: '100000000000', uiAmount: 1_000_000, decimals: 5, lamports: 2039280, space: 165, frozen: false,
   }
   const q = await sellQuote(h, owner)
