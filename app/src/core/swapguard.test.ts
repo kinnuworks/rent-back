@@ -84,3 +84,37 @@ test('token accounts may be created only for the mints in the swap', () => {
   assert.throws(() => checkSwap(create(OTHER, [1]), OWNER, undefined, [WSOL]), /refused/)
   assert.throws(() => checkSwap(create(WSOL, [2]), OWNER, undefined, [WSOL]), /refused/)
 })
+
+// A Jupiter v6 `route` call laid out as the live API builds it: token program, owner, source, destination, the
+// optional destination and platform-fee slots set to Jupiter itself (meaning none), destination mint, event authority, program.
+const ROUTE = [229, 23, 203, 151, 122, 227, 173, 42]
+const SRC = 'HtDKAsBvj2bDz5JSxMKUTxBBMKDWBC4qLUBpqT6HrNo7'
+const DEST = '4oEV62u6p6mWgKwM4xn1JQ8Ycj1DhhGJ4CJb4mnHBSqX'
+const WSOL_M = 'So11111111111111111111111111111111111111112'
+const EVENT = 'D8cy77BBepLMngZx6ZukaTff5hCt1HrWyKk3Hnd9oitf'
+const u16 = (n: number) => [n & 255, (n >> 8) & 255]
+function route(o: { source?: string; dest?: string; fee?: string; inAmt?: number; outAmt?: number; slippage?: number; disc?: number[] } = {}) {
+  const r = AccountRole
+  return { programAddress: JUP, accounts: [
+    { address: TOKEN, role: r.READONLY }, { address: OWNER, role: r.WRITABLE_SIGNER }, { address: o.source ?? SRC, role: r.WRITABLE },
+    { address: o.dest ?? DEST, role: r.WRITABLE }, { address: JUP, role: r.READONLY }, { address: WSOL_M, role: r.READONLY },
+    { address: o.fee ?? JUP, role: r.READONLY }, { address: EVENT, role: r.READONLY }, { address: JUP, role: r.READONLY }],
+    data: [...(o.disc ?? ROUTE), 0, 0, 0, 0, ...u64(o.inAmt ?? 1000), ...u64(o.outAmt ?? 5000), ...u16(o.slippage ?? 300), 0] }
+}
+const unwrap = (acct: string) => ({ programAddress: TOKEN, accounts: [
+  { address: acct, role: AccountRole.WRITABLE }, { address: OWNER, role: AccountRole.WRITABLE }, { address: OWNER, role: AccountRole.WRITABLE_SIGNER }], data: [9] })
+const expect = { source: SRC, inAmount: 1000n, outAmount: 5000n }
+
+test('a real-shaped Jupiter sell of the holding on screen passes', () => {
+  assert.doesNotThrow(() => checkSwap(tx([route(), unwrap(DEST)]), OWNER, undefined, undefined, expect))
+})
+
+test('a Jupiter sell that pays out to an account not closed back to the owner is refused', () => {
+  assert.throws(() => checkSwap(tx([route({ dest: THIEF }), unwrap(DEST)]), OWNER, undefined, undefined, expect), /refused/)
+  assert.throws(() => checkSwap(tx([route()]), OWNER, undefined, undefined, expect), /refused/)
+})
+
+test('a Jupiter sell with a platform fee, another source, a wider slippage or a lower quote than shown is refused', () => {
+  for (const bad of [{ fee: THIEF }, { source: ACCT }, { inAmt: 999_999 }, { slippage: 10_000 }, { outAmt: 1 }, { disc: [1, 2, 3, 4, 5, 6, 7, 8] }])
+    assert.throws(() => checkSwap(tx([route(bad), unwrap(DEST)]), OWNER, undefined, undefined, expect), /refused/, JSON.stringify(bad))
+})
