@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { cgGet, market, info } from '../proxy/lib/cg.ts'
 import { grade, solBack, type Market } from '../app/src/core/grade.ts'
-import { scanWallet, rentFloor } from '../app/src/core/scan.ts'
+import { scanWallet, rentFloors } from '../app/src/core/scan.ts'
 
 const RPC = process.env.SOLANA_RPC_URL ?? 'https://api.mainnet-beta.solana.com'
 const SEED = 20261215, POOLS = 20, PER_POOL = 10
@@ -24,7 +24,6 @@ async function snapshot() {
     const pick = shuffle([...new Set<string>(trades)], r).filter((w) => !seen.has(w) && !BUILDING.has(w)).slice(0, PER_POOL)
     pick.forEach((w) => seen.add(w)); wallets.push(...pick); await sleep(2500)
   }
-  const floor = await rentFloor(RPC)
   const rows: any[] = []
   for (const w of wallets) {
     try { rows.push({ wallet: w, holdings: await scanWallet(RPC, w) }) } catch (e: any) { rows.push({ wallet: w, error: String(e.message) }) }
@@ -36,7 +35,8 @@ async function snapshot() {
   const priced = mints.filter((m) => mk[m]?.priceUsd > 0)
   const inf: Record<string, any> = {}
   for (const m of priced) { try { inf[m] = await info(m) } catch { inf[m] = null } await sleep(2100) }
-  return { takenAt: new Date().toISOString(), seed: SEED, pools, floor, rows, market: mk, info: inf }
+  const floors = await rentFloors(RPC, [165, ...rows.flatMap((x) => (x.holdings ?? []).map((h: any) => h.space))])
+  return { takenAt: new Date().toISOString(), seed: SEED, pools, floor: floors[165], floors, rows, market: mk, info: inf }
 }
 
 function median(xs: number[]) { const s = [...xs].sort((a, b) => a - b); const n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2 }
@@ -59,7 +59,7 @@ for (const row of snap.rows) {
   const grades = row.holdings.map((h: any) => {
     const m = snap.market[h.mint]; const f = snap.info[h.mint]
     const market: Market | null = m ? { ...m, honeypot: f?.honeypot ?? 'unknown', gtScore: f?.gtScore ?? null, freezeAuthority: f?.freezeAuthority ?? false, mintAuthority: f?.mintAuthority ?? false } : null
-    return grade({ ...h, closeBlocked: h.closeBlocked ?? false }, market, snap.floor)
+    return grade({ ...h, closeBlocked: h.closeBlocked ?? false }, market, snap.floors?.[h.space] ?? snap.floor)
   })
   const t = solBack(grades)
   for (const g of grades) if (g.holding.rawAmount !== '0') { held++; if (['unlisted', 'dead', 'spam', 'stale'].includes(g.label)) deadOrSpam++ }

@@ -33,4 +33,11 @@ export async function rentFloor(rpcUrl: string, space = 165): Promise<number> {
   return rpc(rpcUrl, 'getMinimumBalanceForRentExemption', [space])
 }
 
+/** Rent-exempt minimum for each distinct account size (Token-2022 accounts with extensions are bigger than 165 bytes). */
+export async function rentFloors(rpcUrl: string, spaces: number[]): Promise<Record<number, number>> {
+  const uniq = [...new Set(spaces)]
+  const vals = await Promise.all(uniq.map((s) => rentFloor(rpcUrl, s)))
+  return Object.fromEntries(uniq.map((s, i) => [s, vals[i]]))
+}
+
 export { rpc }

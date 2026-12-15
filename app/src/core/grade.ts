@@ -28,7 +28,7 @@ export type Market = {
 }
 
 export type Action = 'keep' | 'sell' | 'close' | 'skip'
-export type Label = 'live' | 'fading' | 'empty' | 'unlisted' | 'spam' | 'dead' | 'stale' | 'frozen' | 'locked'
+export type Label = 'live' | 'fading' | 'empty' | 'unlisted' | 'spam' | 'dead' | 'stale' | 'frozen' | 'locked' | 'nft'
 
 export type Grade = {
   holding: Holding
@@ -60,6 +60,8 @@ export function grade(h: Holding, m: Market | null, rentFloorLamports: number): 
   if (h.closeBlocked && (h.rawAmount === '0' || !m || m.honeypot === 'yes' || valueUsd < KEEP_VALUE_USD))
     return out('keep', 'locked', ['Another app holds the right to close this account', trim > 0 ? 'The deposit above today\'s rent minimum still comes back to you' : 'Its deposit is already at today\'s minimum'], trim)
   if (h.rawAmount === '0') return out('close', 'empty', ['Empty account: nothing left in it'], h.lamports)
+  if (h.decimals === 0)
+    return out('keep', 'nft', ['An NFT or collectible (like the Seeker Genesis Token): Rent Back never burns these', trim > 0 ? 'The deposit above today\'s rent minimum still comes back to you' : 'Its deposit is already at today\'s minimum'], trim)
   if (!m) return out('close', 'unlisted', ['Coingecko tracks no pool for this token on any DEX'], h.lamports, true)
   if (m.honeypot === 'yes') return out('close', 'spam', ['Coingecko flags it as a honeypot: it can\'t be sold'], h.lamports, true)
 
