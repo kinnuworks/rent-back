@@ -16,6 +16,7 @@ One approval in your wallet sends the whole cleanup.
 <img src="docs/img/sample-graded.png" width="260" alt="A public trader wallet graded: SOL back, then Close, Sell first and Keep">
 <img src="docs/img/practice-graded.png" width="260" alt="Practice mode on devnet: four practice tokens graded from Coingecko data">
 <img src="docs/img/widget.png" width="260" alt="The home-screen widget showing the SOL waiting in a wallet">
+<img src="docs/img/alert.png" width="260" alt="The spam alert after a junk airdrop in practice mode">
 </p>
 
 ## Check it yourself
