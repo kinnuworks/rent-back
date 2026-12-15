@@ -9,8 +9,12 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@solana/kit": "^8.4.0",
+    "@solana-program/system": "latest",
     "@solana-program/token": "^0.18.0",
-    "@solana-program/system": "latest"
+    "@solana/kit": "^8.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "5.9"
   }
 }
