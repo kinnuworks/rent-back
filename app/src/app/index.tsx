@@ -10,6 +10,7 @@ import { formatError } from '../utils/format-error'
 import { gradeWallet } from '../core/run.ts'
 import { PROXY_URL, solUsd } from '../core/market.ts'
 import { resolveLookup } from '../core/lookup.ts'
+import { fetchHistory, historyLine } from '../core/history.ts'
 import { coingeckoLamports, sellQuote, shortfall, WARN_SHORTFALL, type SellQuote } from '../core/sell.ts'
 import { rpcFor, useNetwork } from '../core/network.tsx'
 import { deadShare, solBack, type Grade } from '../core/grade.ts'
@@ -404,6 +405,8 @@ const PILL: Record<string, { bg: string; fg: string }> = {
 function Row({ g, namesake, twin, off, onToggle, first }: { g: Grade; namesake?: boolean; twin?: boolean; off: boolean; onToggle?: () => void; first?: boolean }) {
   const m = g.market as (Grade['market'] & { imageUrl?: string | null }) | null
   const pill = PILL[g.label === 'seeker' ? 'seeker' : g.action] ?? PILL.skip
+  const [hist, setHist] = useState<string | null>(null)
+  const readHistory = () => { setHist('Reading Coingecko price history…'); fetchHistory(g.holding.mint).then((h) => setHist(historyLine(h)), (e) => setHist(formatError(e))) }
   return (
     <Pressable onPress={onToggle} className={`flex-row items-start gap-3 py-3 ${first ? '' : 'border-t border-rule'} ${off ? 'opacity-40' : ''}`}>
       <View className="w-9 h-9 rounded-full bg-edge mt-0.5 overflow-hidden">{m?.imageUrl ? <Image source={{ uri: m.imageUrl }} className="w-9 h-9" /> : null}</View>
@@ -413,6 +416,9 @@ function Row({ g, namesake, twin, off, onToggle, first }: { g: Grade; namesake?:
           <View className="rounded-full px-2 py-px" style={{ backgroundColor: pill.bg }}><Text className="font-med text-xs" style={{ color: pill.fg }}>{g.label}</Text></View>
         </View>
         <Text className="font-body text-[13px] leading-[18px] text-ink-2 mt-0.5">{[...(twin ? [`one of several accounts for this token: ${short(g.holding.account)}`] : []), ...g.reasons].join(' · ')}</Text>
+        {m && g.label !== 'seeker' ? (hist
+          ? <Text testID="history" className="font-body text-[13px] leading-[18px] text-ink mt-1">{hist}</Text>
+          : <Pressable testID="history-link" hitSlop={8} onPress={readHistory}><Text className="font-med text-[13px] text-orange mt-1">Price history</Text></Pressable>) : null}
       </View>
       <View className="items-end">
         <Text className="font-med text-base text-yellow">{g.lamportsBack ? `+${sol(g.lamportsBack)}` : ''}</Text>
