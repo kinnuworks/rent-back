@@ -58,7 +58,18 @@
       [
         "expo-font",
         {
-          "fonts": ["./assets/fonts/ArchivoExpanded-ExtraBold.ttf"]
+          "fonts": [
+            "./assets/fonts/ArchivoExpanded-ExtraBold.ttf"
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#000000",
+          "image": "./assets/icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain"
         }
       ]
     ],
