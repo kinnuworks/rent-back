@@ -15,12 +15,19 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 function rng(seed: number) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 function shuffle<T>(a: T[], r: () => number) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
 
+// The Demo key is shared with the live app, so a 429 here waits out the minute and tries again (three times at most).
+async function patient<T>(call: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try { return await call() } catch (e: any) { if (e?.status !== 429 || i === 3) throw e; await sleep(65_000) }
+  }
+}
+
 async function snapshot() {
   const r = rng(SEED)
-  const pools = (await cgGet('/networks/solana/trending_pools')).data.slice(0, POOLS).map((p: any) => p.attributes.address)
+  const pools = (await patient(() => cgGet('/networks/solana/trending_pools'))).data.slice(0, POOLS).map((p: any) => p.attributes.address)
   const wallets: string[] = [], seen = new Set<string>()
   for (const pool of pools) {
-    const trades = (await cgGet(`/networks/solana/pools/${pool}/trades`)).data.map((t: any) => t.attributes.tx_from_address)
+    const trades = (await patient(() => cgGet(`/networks/solana/pools/${pool}/trades`))).data.map((t: any) => t.attributes.tx_from_address)
     const pick = shuffle([...new Set<string>(trades)], r).filter((w) => !seen.has(w) && !BUILDING.has(w)).slice(0, PER_POOL)
     pick.forEach((w) => seen.add(w)); wallets.push(...pick); await sleep(2500)
   }
@@ -31,10 +38,10 @@ async function snapshot() {
   }
   const mints = [...new Set(rows.flatMap((x) => (x.holdings ?? []).filter((h: any) => h.rawAmount !== '0').map((h: any) => h.mint)))] as string[]
   const mk: Record<string, any> = {}
-  for (let i = 0; i < mints.length; i += 30) { Object.assign(mk, await market(mints.slice(i, i + 30))); await sleep(2500) }
+  for (let i = 0; i < mints.length; i += 30) { Object.assign(mk, await patient(() => market(mints.slice(i, i + 30)))); await sleep(2500) }
   const priced = mints.filter((m) => mk[m]?.priceUsd > 0)
   const inf: Record<string, any> = {}
-  for (const m of priced) { try { inf[m] = await info(m) } catch { inf[m] = null } await sleep(2600) }
+  for (const m of priced) { try { inf[m] = await patient(() => info(m)) } catch (e: any) { console.error('info failed', m, e?.message); inf[m] = null } await sleep(2600) }
   const floors = await rentFloors(RPC, [165, ...rows.flatMap((x) => (x.holdings ?? []).map((h: any) => h.space))])
   return { takenAt: new Date().toISOString(), seed: SEED, pools, floor: floors[165], floors, rows, market: mk, info: inf }
 }
