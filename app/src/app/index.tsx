@@ -89,6 +89,9 @@ export default function Home() {
     const owner = account.address.toString()
     AsyncStorage.getItem(PRACTICE_KEY + owner).then((v) => { if (v) { setCopies(JSON.parse(v)); setTarget(owner) } }, () => {})
   }, [network, account, copies])
+  // A different wallet (or none) drops the last wallet's practice copies; the effect above then loads this one's saved list.
+  const accountKey = account?.address.toString() ?? ''
+  useEffect(() => { setCopies(null); setResult(null) }, [accountKey])
   useEffect(() => { if (account) { setTarget(account.address.toString()); void askToAlert().catch(() => {}) } }, [account])
 
   const chosen = useMemo(() => (result?.grades ?? []).filter((g) => !excluded.has(g.holding.account)), [result, excluded])
