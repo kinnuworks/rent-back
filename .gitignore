@@ -13,3 +13,4 @@ app/.agents/
 app/skills-lock.json
 evidence/data/wallets-snapshot.json.tmp
 e2e/out/
+__pycache__/
