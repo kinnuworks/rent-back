@@ -61,9 +61,10 @@ for (const row of snap.rows) {
     const market: Market | null = m ? { ...m, honeypot: f?.honeypot ?? 'unknown', gtScore: f?.gtScore ?? null, freezeAuthority: f?.freezeAuthority ?? false, mintAuthority: f?.mintAuthority ?? false } : null
     return grade({ ...h, closeBlocked: h.closeBlocked ?? false }, market, snap.floors?.[h.space] ?? snap.floor)
   })
-  const t = solBack(grades)
+  const t = solBack(grades, { withOptIn: false })
+  const optIn = solBack(grades).totalLamports - t.totalLamports
   for (const g of grades) if (g.holding.rawAmount !== '0') { held++; if (['unlisted', 'dead', 'spam', 'stale'].includes(g.label)) deadOrSpam++ }
-  per.push({ wallet: row.wallet, accounts: grades.length, sol: t.totalLamports / 1e9, close: t.closeLamports / 1e9, trim: t.trimLamports / 1e9 })
+  per.push({ wallet: row.wallet, accounts: grades.length, sol: t.totalLamports / 1e9, close: t.closeLamports / 1e9, trim: t.trimLamports / 1e9, optInUnlisted: optIn / 1e9 })
 }
 const r = rng(SEED)
 const sols = per.map((p) => p.sol)
