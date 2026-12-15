@@ -1,0 +1,505 @@
+{
+ "kind": "Back-test on public data",
+ "snapshot": "evidence/data/wallets-snapshot.json",
+ "sha256": "f7af6c31edc5b66578197e4fdb13dada6a22cfb9cdac497926a5c928713dc732",
+ "takenAt": "2026-12-15T11:18:07.055Z",
+ "wallets": 60,
+ "skippedBots": 9,
+ "failedScans": 0,
+ "maxHeld": 150,
+ "medianSolBack": 0.021834695,
+ "medianInterval95": [
+  0.013434785,
+  0.046668257500000004
+ ],
+ "medianClose": 0.0149103825,
+ "medianTrim": 0.001760885,
+ "walletsWithAnyBack": 58,
+ "heldTokens": 1399,
+ "deadOrSpam": 344,
+ "deadShareWilson95": "344 of 1399 = 24.6% (95% Wilson interval 22.4% to 26.9%)",
+ "baseline": "CoinGecko Research: 53.2% of GeckoTerminal tokens have failed (Jan 2026)",
+ "successRule1": "holds (low end >= 0.01 SOL)",
+ "perWallet": [
+  {
+   "wallet": "MenuxY5yMzJkeKZTvDTcovjh4fuJHMHhJyjJ5v5LzG6",
+   "accounts": 6824,
+   "sol": 12.829181779,
+   "close": 12.743714312,
+   "trim": 0.085467467,
+   "optInUnlisted": 0.00203928
+  },
+  {
+   "wallet": "9NRTAxunrxukhWxqabQB8V6tdyv2ZLySisN5SJQTvvbv",
+   "accounts": 28,
+   "sol": 0.013773675,
+   "close": 0.013773675,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "Gq7tQ43BSHQ8pSYFudPWq57czPgzsxyA63iTuYeepejB",
+   "accounts": 5,
+   "sol": 0,
+   "close": 0,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "3QoNiaT4JRCXnJbTMCYXJosqLqo499Hd8wxarFnakZwX",
+   "accounts": 85,
+   "sol": 0.130639825,
+   "close": 0.130639825,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "EPpPNeY5vRv6CJ4pLKnL7rPnXy5U4LizjFHQh8Ry5bLo",
+   "accounts": 26,
+   "sol": 0.018974855,
+   "close": 0.014661505,
+   "trim": 0.00431335,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "Cfvo9bdxtQLMwS8g7aopMrNAJFR51aEWak8Q9qVJPhgy",
+   "accounts": 224,
+   "sol": 0.43852909,
+   "close": 0.43651032,
+   "trim": 0.00201877,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "G4F2Ri7NPFhwyfGrgFHArshy5swFGXusz2BzLKo7WHyH",
+   "accounts": 2461,
+   "sol": 3.52081559,
+   "close": 3.48113138,
+   "trim": 0.03968421,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "6mGu2rFpa3KbbqVngtHV33RTzepjagDi3jp8vayAC35T",
+   "accounts": 23,
+   "sol": 0.01973952,
+   "close": 0.015964485,
+   "trim": 0.003775035,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "ChavvyfthcUKMZyXyRfKGAjZWaMWpYkFe4E9PCBD5eJN",
+   "accounts": 1,
+   "sol": 0,
+   "close": 0,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "B9tZtKUrNReQSEpQneorrdkJkPjQPR3pVnT2VBZ5Aaek",
+   "accounts": 56,
+   "sol": 0.10368887,
+   "close": 0.09513708,
+   "trim": 0.00855179,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "9vMHEHmXA512h1dCCHHeNDtAcLVdfjhWa37yEZkawWGU",
+   "accounts": 29,
+   "sol": 0.037911315,
+   "close": 0.037911315,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "HcXiTo6GjKQSR3zZH4HfCwUWSWGk9hYDyptTYgpyJfgv",
+   "accounts": 13,
+   "sol": 0.010667445,
+   "close": 0.010667445,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "75fKcDkNUNzpBigDd3znWYiwFVhAgFGMxUMh3pCs9EPu",
+   "accounts": 78,
+   "sol": 0.0374199,
+   "close": 0.0374199,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "Kc3nPxXxtfk9iLJDupqV8fQJqP5oimwYt1SSTyDkf9s",
+   "accounts": 16,
+   "sol": 0.009962675,
+   "close": 0.009962675,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "6VBQi9GTs3ibBWpCzEe6Wq5LgcSFJvsy7ptMyadT3RzQ",
+   "accounts": 48,
+   "sol": 0.011861645,
+   "close": 0.00148844,
+   "trim": 0.010373205,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "Htwn48qWVz5wvF5AT7HPntk21qDJvjmfE7V5ZXnz3GXs",
+   "accounts": 62,
+   "sol": 0.09286794,
+   "close": 0.08990703,
+   "trim": 0.00296091,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "2GeJdcB2XbjfshihxSwn2YmUbLwizR5yVhLUjhmnmyMQ",
+   "accounts": 95,
+   "sol": 0.056106845,
+   "close": 0.016162115,
+   "trim": 0.03994473,
+   "optInUnlisted": 0.00151384
+  },
+  {
+   "wallet": "6zZa1isNqtD8Jtn8ZDT8gDokMp8BbtRzsRRhNycvAqdf",
+   "accounts": 38,
+   "sol": 0.051448955,
+   "close": 0.0499685,
+   "trim": 0.001480455,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "DEvAdqSzFMWY3Wx7Ve4qs7fnAfnDU2X99Hq3tpRVh3w",
+   "accounts": 2,
+   "sol": 0.000759015,
+   "close": 0,
+   "trim": 0.000759015,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "wDE9xTwieV1dro3aV63h3p6D8GLsHhckeb5y9AwPFq7",
+   "accounts": 8,
+   "sol": 0.01211072,
+   "close": 0.01211072,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "EFHaBVjfitZ9sTcQTPE7PCutKSWX2moENBuyvfEPSmF7",
+   "accounts": 1,
+   "sol": 0.000799095,
+   "close": 0,
+   "trim": 0.000799095,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "B1SDgz59VGqYx61qV2ZV2677sQQWiwB26yYUPC6u1vx8",
+   "accounts": 481,
+   "sol": 0.3636003,
+   "close": 0.3636003,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "B52RQ9XHTsKs8Rgie8rLGqCoD1ZZm97pzLvTEFGk9Giz",
+   "accounts": 151,
+   "sol": 0.040316295,
+   "close": 0.035177075,
+   "trim": 0.00513922,
+   "optInUnlisted": 0.0015553
+  },
+  {
+   "wallet": "Bq1pvmrs49ks4DTy7ts5HDGoALaGhC81upSyZ9YttMLu",
+   "accounts": 288,
+   "sol": 0.34581865,
+   "close": 0.274258315,
+   "trim": 0.071560335,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E",
+   "accounts": 67,
+   "sol": 0.049830475,
+   "close": 0.008247475,
+   "trim": 0.041583,
+   "optInUnlisted": 0.00148844
+  },
+  {
+   "wallet": "8StkTM9BXnsWwWcbihCL8pUn9xBePvjQfXHqTkNjuyGD",
+   "accounts": 28,
+   "sol": 0.04350604,
+   "close": 0.042221235,
+   "trim": 0.001284805,
+   "optInUnlisted": 0.00203928
+  },
+  {
+   "wallet": "5RuGkUQysyZZ1NQVauF5Xpr2GYX1pWQUkYoSyymDCS3A",
+   "accounts": 11,
+   "sol": 0.014175835,
+   "close": 0.014175835,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "745d3mDfCthaujcdeXZDE4R2pr2h5srSwHKdXnw29hjL",
+   "accounts": 27,
+   "sol": 0.013434785,
+   "close": 0.00148844,
+   "trim": 0.011946345,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "GNoYNXQ66dnTqcR39nKi2QJSizjxvHHAy9GSbNszQuuq",
+   "accounts": 995,
+   "sol": 1.209101295,
+   "close": 1.204802975,
+   "trim": 0.00429832,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "5D1tv2M8jz18u7tiFwu4dcuA9jAChb4dyyvqQP9R3xUp",
+   "accounts": 4,
+   "sol": 0.002263425,
+   "close": 0.002263425,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "3mDqsFyY9iuz5DdrGMgZciaYc259EjchaEDvG1Jj25Au",
+   "accounts": 3,
+   "sol": 0.003729928,
+   "close": 0.002610044,
+   "trim": 0.001119884,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "3t9yw79VFTWGHYE9Eg2GYM3MztQkuo6BXtrVVajSRx1d",
+   "accounts": 5651,
+   "sol": 9.263016284,
+   "close": 9.238522385,
+   "trim": 0.024493899,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "HPQb2rVqFD8axoQDPuJPB3Pr41YCK5xsmPNQsid86XQt",
+   "accounts": 3,
+   "sol": 0.001503,
+   "close": 0,
+   "trim": 0.001503,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "BDPxybgAb5WNEQpBUorLEawKPer3uwkrwQtVvhQpFaYK",
+   "accounts": 250,
+   "sol": 0.173124975,
+   "close": 0.173124975,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "9wqLBd4UxEuV2cChqEGo1ZFnuTMP6VToYyGqSHNjWmte",
+   "accounts": 9,
+   "sol": 0.00537145,
+   "close": 0.00537145,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "6veax1tWMn99wx8ykvHgMdnLJNFHwEFVSS9JdW6ZbZtr",
+   "accounts": 49,
+   "sol": 0.026818625,
+   "close": 0.026818625,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "7TmzqsoNVCWcQjthaEiVeo4HmuS1eeaGkRhRhUF9J9c7",
+   "accounts": 31,
+   "sol": 0.0199962,
+   "close": 0.00300228,
+   "trim": 0.01699392,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "Diry2aBtrY7hB93Wz5QAvUrN3WkUuq1qDCEBPRxhv4fV",
+   "accounts": 9,
+   "sol": 0.003798125,
+   "close": 0.003798125,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "CwvyvNt9DrvcVjtaPCmkdhsquoNshxFRta7HyzJxSVEw",
+   "accounts": 74,
+   "sol": 0.02367319,
+   "close": 0.00297688,
+   "trim": 0.02069631,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "BvBtcyy1ZaebHxM9WtWKyVwr1fJekXBhimCsN2KfyFgx",
+   "accounts": 299,
+   "sol": 0.286667968,
+   "close": 0.126594835,
+   "trim": 0.160073133,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "5KYUGyP5yUV8GtczDW6k1my8iMEQgYWnHtdiChSSxfUD",
+   "accounts": 369,
+   "sol": 0.47553917,
+   "close": 0.466388405,
+   "trim": 0.009150765,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "949uMQvnVu4fHwfVGK7TZTd5EB37qpBX4SW36KcAWMVL",
+   "accounts": 413,
+   "sol": 0.60736462,
+   "close": 0.60000519,
+   "trim": 0.00735943,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "2vbxjiCv9atpK4FbKdSc44Jqo6vvDEqVZS1WTWXP4UXW",
+   "accounts": 14,
+   "sol": 0.01051125,
+   "close": 0.009777285,
+   "trim": 0.000733965,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "8hZ9V8ZCv9MgNwW2XBhvXt2HDnrU19BnjAzbzFJ3XkDq",
+   "accounts": 42,
+   "sol": 0.051153465,
+   "close": 0.0467121,
+   "trim": 0.004441365,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "CHVmucxy99Vi8KhQ8zcLKEga6dnajDjJE5LJ6GQAqhbU",
+   "accounts": 154,
+   "sol": 0.213938662,
+   "close": 0.186001078,
+   "trim": 0.027937584,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "5e2CeWXrKVSpfZjsyzDPC7V5EGnAGwGTcfjpLMcsX5Bn",
+   "accounts": 14,
+   "sol": 0.00691645,
+   "close": 0.00691645,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "6sPwQukS49gk6YFkFgkjo1EafngboWzrbPL2CBxopxpJ",
+   "accounts": 10,
+   "sol": 0.011386725,
+   "close": 0.009883725,
+   "trim": 0.001503,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "2womtqDNjTyyaPEJAborA1M4dE4VvfJLzrn7tcEpv965",
+   "accounts": 14,
+   "sol": 0.010918483,
+   "close": 0.002610044,
+   "trim": 0.008308439,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "jmpuHnbZoB7bXjVADW45CNC1S6prZArsCZn988RmL2X",
+   "accounts": 259,
+   "sol": 0.338809175,
+   "close": 0.336564695,
+   "trim": 0.00224448,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "4EDbxxhPpHJXbjtapC62KCausYQ2NhHrXPnEZkFeWTDn",
+   "accounts": 38,
+   "sol": 0.05027968,
+   "close": 0.048248385,
+   "trim": 0.002031295,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "FjYz3X2eSNr9R3munzvvtqkdhTeB15bqCPU63bzGQBH",
+   "accounts": 17,
+   "sol": 0.01964822,
+   "close": 0.01515926,
+   "trim": 0.00448896,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "J8H7UEZC2Bdoc3ZfHY5GTY53Pkr2iX19enu83TqyQxoE",
+   "accounts": 6,
+   "sol": 0.00076735,
+   "close": 0.00076735,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "EMzZbM7T2h9wDKxGAFKhWRmwf1ugKwjNgYYm1Mk1LnhB",
+   "accounts": 28,
+   "sol": 0.02707577,
+   "close": 0.023221355,
+   "trim": 0.003854415,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "EY5UfcjtaaKP16FsGJxb6bH5YfwtvG3fgGdJqpibr6Yr",
+   "accounts": 232,
+   "sol": 0.44225034,
+   "close": 0.430369295,
+   "trim": 0.011881045,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "FpvugCBWCVx81kvUAgzAGAgWsji2nco8pq7fcC43q9yD",
+   "accounts": 12,
+   "sol": 0.014277785,
+   "close": 0.01354382,
+   "trim": 0.000733965,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "DoK9Qo3aDmcdUnDCvKV8Fwu6bZdxX3SZwFaMuChr3Atv",
+   "accounts": 3,
+   "sol": 0.004425179,
+   "close": 0.00203928,
+   "trim": 0.002385899,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "EAWfD2GV314kqPsLkXyjCLXE53UKvXVSQ373Dy6xb9vM",
+   "accounts": 102,
+   "sol": 0.132939415,
+   "close": 0.12999103,
+   "trim": 0.002948385,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "DZXcA3x7SLhJxrL9LBJJa6xHLXVf1DKKvYJZptf3PVpY",
+   "accounts": 7,
+   "sol": 0.004604895,
+   "close": 0.00383586,
+   "trim": 0.000769035,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "Hho9aVSpLECC3R1hVwgkKWah17k2EpPMPxv3P97N4r9H",
+   "accounts": 11,
+   "sol": 0.00690615,
+   "close": 0.00690615,
+   "trim": 0,
+   "optInUnlisted": 0
+  },
+  {
+   "wallet": "2QyMZ56Pc8QCiconoczEccPXzJMNGSLQMrp1EwpevMiz",
+   "accounts": 4,
+   "sol": 0.00230205,
+   "close": 0.00230205,
+   "trim": 0,
+   "optInUnlisted": 0
+  }
+ ]
+}

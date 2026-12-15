@@ -17,3 +17,4 @@ __pycache__/
 .env*
 !.env.example
 *.jks
+evidence/data/scan-progress.json
