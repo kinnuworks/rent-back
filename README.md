@@ -21,6 +21,7 @@ One approval in your wallet sends the whole cleanup.
 <img src="docs/img/sample-graded.png" width="260" alt="A public trader wallet graded: SOL back, then Close, Sell first and Keep">
 <img src="docs/img/practice-graded.png" width="260" alt="Practice mode on devnet: four practice tokens graded from Coingecko data">
 <img src="docs/img/widget.png" width="260" alt="The home-screen widget showing the SOL waiting in a wallet">
+<img src="docs/img/skr-lookup.png" width="260" alt="A .skr name looked up: alice.skr graded read-only, with the Seeker badge">
 <img src="docs/img/alert.png" width="260" alt="The spam alert after a junk airdrop in practice mode">
 </p>
 
@@ -77,6 +78,7 @@ All market data comes from Coingecko's onchain API, called through a small proxy
 - A home-screen widget shows how much SOL is waiting and refreshes every 30 minutes ([app/src/widget](app/src/widget)).
 - When that refresh finds new spam or unlisted tokens in your own wallet, it posts a lock-screen alert naming them ([app/src/core/alert.ts](app/src/core/alert.ts)). In practice mode, **Airdrop me a junk token** drops a token no exchange lists into your devnet wallet and runs the same refresh, so you can see the alert yourself.
 - A wallet that holds a Seeker Genesis Token gets a Seeker badge, and the token is never closed or burned. It is recognised the way Solana Mobile's own package does it: a Token-2022 mint whose group member and metadata pointer both name the SGT group ([app/src/core/scan.ts](app/src/core/scan.ts)).
+- The lookup box takes a Seeker .skr name as well as an address: type `alice.skr` and the proxy resolves it to its wallet on mainnet with Solana Mobile's [skr-domain](https://www.npmjs.com/package/@solana-mobile/skr-domain) package ([proxy/lib/skr.ts](proxy/lib/skr.ts)), then the app grades that wallet read-only.
 
 ## Setup
 
