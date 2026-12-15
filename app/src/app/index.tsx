@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { address, compileTransaction, type Blockhash } from '@solana/kit'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
+import { useLocalSearchParams } from 'expo-router'
 import { formatError } from '../utils/format-error'
 import { gradeWallet } from '../core/run.ts'
 import { PROXY_URL, solUsd } from '../core/market.ts'
@@ -34,6 +35,9 @@ type Offer = { g: Grade; q: SellQuote | null; cg: number; gap: number | null; wh
 export default function Home() {
   const { account, connect, disconnect, signAndSendTransactions } = useMobileWallet()
   const [target, setTarget] = useState<string>(SAMPLE)
+  // rentback://?wallet=<address> opens any wallet read-only (from a link, a QR scan or another app)
+  const { wallet: linked } = useLocalSearchParams<{ wallet?: string }>()
+  useEffect(() => { if (linked && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(linked)) setTarget(linked) }, [linked])
   const [typed, setTyped] = useState('')
   const [result, setResult] = useState<Result | null>(null)
   const [excluded, setExcluded] = useState<Set<string>>(new Set())
