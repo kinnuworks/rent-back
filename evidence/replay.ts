@@ -34,7 +34,7 @@ async function snapshot() {
   for (let i = 0; i < mints.length; i += 30) { Object.assign(mk, await market(mints.slice(i, i + 30))); await sleep(2500) }
   const priced = mints.filter((m) => mk[m]?.priceUsd > 0)
   const inf: Record<string, any> = {}
-  for (const m of priced) { try { inf[m] = await info(m) } catch { inf[m] = null } await sleep(2100) }
+  for (const m of priced) { try { inf[m] = await info(m) } catch { inf[m] = null } await sleep(2600) }
   const floors = await rentFloors(RPC, [165, ...rows.flatMap((x) => (x.holdings ?? []).map((h: any) => h.space))])
   return { takenAt: new Date().toISOString(), seed: SEED, pools, floor: floors[165], floors, rows, market: mk, info: inf }
 }
