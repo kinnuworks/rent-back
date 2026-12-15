@@ -1,7 +1,7 @@
 // Coingecko data through our proxy (the key lives on the server, never in the app).
 import type { Holding, Market } from './grade.ts'
 
-export const PROXY_URL = process.env.EXPO_PUBLIC_PROXY_URL ?? 'http://localhost:3000'
+export const PROXY_URL = process.env.EXPO_PUBLIC_PROXY_URL ?? 'https://rent-back-proxy.vercel.app'
 
 type Row = { symbol: string; name: string; imageUrl: string | null; priceUsd: number; liquidityUsd: number; volume24hUsd: number }
 type Info = { honeypot: 'yes' | 'no' | 'unknown'; gtScore: number | null; mintAuthority: boolean; freezeAuthority: boolean }
