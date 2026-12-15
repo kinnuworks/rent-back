@@ -66,6 +66,7 @@ All market data comes from Coingecko's onchain API, called through a small proxy
 ## How Solana Mobile is used
 
 - Built from the official `expo-kit-uniwind` template (`npx solana-mobile@latest create`), native Android, no web view.
+- Ready for the Solana dApp Store: the APK is signed with Rent Back's own release key, and the listing details and publishing steps are in [docs/DAPP_STORE.md](docs/DAPP_STORE.md).
 - Mobile Wallet Adapter connects the wallet and signs the cleanup: every batch goes to the wallet in one `signAndSendTransactions` request ([app/src/app/index.tsx](app/src/app/index.tsx)).
 - The transactions burn and close accounts and call WithdrawExcessLamports on the Token and Token-2022 programs, packed under Solana's 1,232-byte limit and checked by simulation ([app/src/core/plan.ts](app/src/core/plan.ts)).
 - A home-screen widget shows how much SOL is waiting and refreshes every 30 minutes ([app/src/widget](app/src/widget)).
