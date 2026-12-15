@@ -10,7 +10,19 @@ Every token account on Solana holds a SOL deposit (Solana calls it rent). Wallet
 
 One approval in your wallet sends the whole cleanup.
 
-**APK:** see the latest GitHub release. **Try it in 30 seconds:** install the APK, open it, and the first screen shows a real public wallet already graded. Tap **Practice on devnet**, connect any devnet wallet (Solana Mobile's Fake Wallet works), tap **Send me practice tokens**, then **Get … SOL back** and approve.
+**APK:** [latest release](https://github.com/kinnuworks/rent-back/releases/latest). **Try it in 30 seconds:** install the APK, open it, and the first screen shows a real public wallet already graded. Tap **Practice on devnet**, connect any devnet wallet (Solana Mobile's Fake Wallet works), tap **Send me practice tokens**, then **Get … SOL back** and approve.
+
+<p>
+<img src="docs/img/sample-graded.png" width="260" alt="A public trader wallet graded: SOL back, then Close, Sell first and Keep">
+<img src="docs/img/practice-graded.png" width="260" alt="Practice mode on devnet: four practice tokens graded from Coingecko data">
+<img src="docs/img/widget.png" width="260" alt="The home-screen widget showing the SOL waiting in a wallet">
+</p>
+
+## Check it yourself
+
+- A real cleanup, signed in the Fake Wallet through Mobile Wallet Adapter from practice mode on devnet: [closeAccount, burnChecked, closeAccount, finalized](https://explorer.solana.com/tx/5Es2q82r5n7hPwqtWSRJy8PqcUGc5TQ6YoXBK5Za3aAA4omtNSWVYC72xJtxqvtCJ986WLohrVHnd33QGeVqV9ZD?cluster=devnet). The wallet's SOL went up by 0.00150395 after the 5,000-lamport fee.
+- Coingecko data as the app gets it, through our proxy: [BONK on /api/market](https://rent-back-proxy.vercel.app/api/market?mints=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263).
+- Every check: `./check.sh` (grading rules, mainnet simulations of the cleanup transactions, the proxy against the live Coingecko API, the devnet practice flow, a Seeker Genesis Token holder on mainnet).
 
 ## How Coingecko API is used
 
@@ -26,7 +38,8 @@ All market data comes from Coingecko's onchain API, called through a small proxy
 - Mobile Wallet Adapter connects the wallet and signs the cleanup: every batch goes to the wallet in one `signAndSendTransactions` request ([app/src/app/index.tsx](app/src/app/index.tsx)).
 - The transactions burn and close accounts and call WithdrawExcessLamports on the Token and Token-2022 programs, packed under Solana's 1,232-byte limit and checked by simulation ([app/src/core/plan.ts](app/src/core/plan.ts)).
 - A home-screen widget shows how much SOL is waiting and refreshes every 30 minutes ([app/src/widget](app/src/widget)).
-- When that refresh finds new spam or unlisted tokens in your own wallet, it posts a lock-screen alert naming them ([app/src/core/alert.ts](app/src/core/alert.ts)).
+- When that refresh finds new spam or unlisted tokens in your own wallet, it posts a lock-screen alert naming them ([app/src/core/alert.ts](app/src/core/alert.ts)). In practice mode, **Airdrop me a junk token** drops a token no exchange lists into your devnet wallet and runs the same refresh, so you can see the alert yourself.
+- A wallet that holds a Seeker Genesis Token gets a Seeker badge, and the token is never closed or burned. It is recognised the way Solana Mobile's own package does it: a Token-2022 mint whose group member and metadata pointer both name the SGT group ([app/src/core/scan.ts](app/src/core/scan.ts)).
 
 ## Setup
 
