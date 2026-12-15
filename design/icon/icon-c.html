@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0}html,body{width:var(--s);height:var(--s);overflow:hidden;background:#000}
+.i{width:100vw;height:100vh;background:linear-gradient(135deg,#ff453a 0%,#ff9f0a 58%,#ffd60a 100%);position:relative}
+/* A coin seen tilted: a black disc with its edge showing, and a small spark where it catches the light. */
+.c{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%) rotate(-28deg) scaleX(.64);border-radius:50%;background:#000;box-shadow:inset -5.5vw 0 0 #3a3a3c}
+.r{position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-56%,-50%) rotate(-28deg) scaleX(.6);border-radius:50%;border:1.6vw solid #ff9f0a;box-sizing:border-box}
+.k{position:absolute;right:23%;top:22%;width:9%;height:9%;background:#000;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+</style></head><body><div class="i"><div id="w" style="position:absolute;inset:0"><div class="c"></div><div class="r"></div><div class="k"></div></div></div>
+<script>if(new URLSearchParams(location.search).get("big"))document.getElementById("w").style.transform="scale(1.3)"</script></body></html>

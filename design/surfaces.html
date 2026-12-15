@@ -1,31 +1,29 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:FigtreeL;src:url(../app/assets/fonts/Figtree-Bold.ttf);font-weight:700}
-@font-face{font-family:FigtreeL;src:url(../app/assets/fonts/Figtree-Medium.ttf);font-weight:500}
+@font-face{font-family:ArchivoX;src:url(../app/assets/fonts/ArchivoExpanded-ExtraBold.ttf);font-weight:800}
 *{box-sizing:border-box;margin:0}
-body{background:#f0f1f5;color:#20294c;font-family:FigtreeL,Figtree,sans-serif;overflow:hidden}
-.s{position:relative;width:var(--w);height:var(--h);background:#f0f1f5;overflow:hidden;display:flex;align-items:center;padding:0 calc(var(--h)*.09)}
-.copy{flex:0 0 calc(var(--w)*.47);position:relative;z-index:2}
-.brand{display:flex;align-items:center;gap:calc(var(--h)*.016);font-weight:700;font-size:calc(var(--h)*.042)}
-.brand .mk{width:calc(var(--h)*.05);height:calc(var(--h)*.05);border-radius:28%}
-h1{font-weight:700;font-size:calc(var(--h)*.1);line-height:.95;letter-spacing:-.03em;margin-top:calc(var(--h)*.035)}
-p{font-weight:500;font-size:calc(var(--h)*.032);line-height:1.4;color:#20294c;margin-top:calc(var(--h)*.035);max-width:94%}
-p span{color:#676b89}
-.stage{position:relative;flex:1;height:100%;z-index:2}
-.art{position:absolute;z-index:1;height:calc(var(--h)*.36);right:calc(var(--h)*-.02);top:calc(var(--h)*.05)}
-.ph{position:absolute;z-index:2;left:calc(var(--h)*.04);top:calc(var(--h)*.08);height:calc(var(--h)*.98);border-radius:calc(var(--h)*.05);border:calc(var(--h)*.012) solid #20294c;box-shadow:0 calc(var(--h)*.02) calc(var(--h)*.05) rgba(33,41,74,.18);overflow:hidden;background:#fff}
+body{background:#000;color:#fff;font-family:Roboto,sans-serif;overflow:hidden}
+.s{position:relative;width:var(--w);height:var(--h);background:#000;overflow:hidden;display:flex;align-items:center;padding:0 calc(var(--h)*.09)}
+.copy{flex:0 0 calc(var(--w)*.5);position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:calc(var(--h)*.018);font:800 calc(var(--h)*.032) ArchivoX}
+.brand .mk{width:calc(var(--h)*.054);height:calc(var(--h)*.054);border-radius:27%}
+h1{font:800 calc(var(--h)*.074)/1.06 ArchivoX;margin-top:calc(var(--h)*.045)}
+.tag{font-weight:500;font-size:calc(var(--h)*.036);margin-top:calc(var(--h)*.03);background:linear-gradient(90deg,#ff453a,#ff9f0a 50%,#ffd60a);-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content;max-width:100%}
+p{font-size:calc(var(--h)*.03);line-height:1.45;color:rgba(255,255,255,.66);margin-top:calc(var(--h)*.03);max-width:92%}
+.stage{position:relative;flex:1;height:100%}
+.ph{position:absolute;z-index:2;left:calc(var(--h)*.02);top:calc(var(--h)*.08);height:calc(var(--h)*.98);border-radius:calc(var(--h)*.05);border:calc(var(--h)*.01) solid #2c2c2e;box-shadow:0 0 calc(var(--h)*.08) rgba(255,159,10,.18);overflow:hidden;background:#000}
 .ph img{display:block;height:100%}
-.wid{position:absolute;z-index:3;height:calc(var(--h)*.27);border-radius:calc(var(--h)*.031);box-shadow:0 calc(var(--h)*.02) calc(var(--h)*.06) rgba(33,41,74,.22);right:0;bottom:calc(var(--h)*.12)}
+.wid{position:absolute;z-index:3;height:calc(var(--h)*.27);border-radius:calc(var(--h)*.031);box-shadow:0 calc(var(--h)*.02) calc(var(--h)*.06) rgba(0,0,0,.6);right:0;bottom:calc(var(--h)*.12)}
 </style></head><body>
 <div class="s" id="s">
   <div class="copy">
     <div class="brand"><img class="mk" src="../app/assets/mark.png" alt="">Rent Back</div>
     <h1>Dead tokens out, SOL&nbsp;back.</h1>
-    <p>Grades every token in your wallet with Coingecko data and gets back the SOL locked in the accounts you no longer need. <span>One approval in your wallet sends the whole cleanup.</span></p>
+    <p>Grades every token in your wallet with Coingecko data and gets back the SOL locked in the accounts you no longer need. One approval in your wallet sends the whole cleanup.</p>
   </div>
-  <div class="stage"><img class="art" src="img/junk-pile.png" alt=""><div class="ph"><img src="shots/app-sample.png" alt=""></div><img class="wid" id="wid" src="shots/widget-card.png" alt=""></div>
+  <div class="stage"><div class="ph"><img src="shots/app-sample.png" alt=""></div><img class="wid" id="wid" src="shots/widget-card.png" alt=""></div>
 </div>
 <script>
 const q=new URLSearchParams(location.search);const w=+(q.get('w')||1500),h=+(q.get('h')||1000);

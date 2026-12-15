@@ -1,7 +1,7 @@
 {
   "expo": {
     "scheme": "rentback",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "orientation": "default",
     "web": {
       "output": "static"
@@ -15,9 +15,9 @@
       "package": "fun.rentback.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#f0f1f5"
+        "backgroundColor": "#000000"
       },
-      "backgroundColor": "#f0f1f5"
+      "backgroundColor": "#000000"
     },
     "plugins": [
       [
@@ -52,22 +52,17 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#20294c"
+          "color": "#ff9f0a"
         }
       ],
       [
         "expo-font",
         {
-          "fonts": [
-            "./assets/fonts/Figtree-Regular.ttf",
-            "./assets/fonts/Figtree-Medium.ttf",
-            "./assets/fonts/Figtree-SemiBold.ttf",
-            "./assets/fonts/Figtree-Bold.ttf"
-          ]
+          "fonts": ["./assets/fonts/ArchivoExpanded-ExtraBold.ttf"]
         }
       ]
     ],
     "icon": "./assets/icon.png",
-    "backgroundColor": "#f0f1f5"
+    "backgroundColor": "#000000"
   }
 }

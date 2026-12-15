@@ -199,37 +199,28 @@ export default function Home() {
 
   const insets = useSafeAreaInsets()
   const meta = network === 'devnet' && !copies ? null : `${network === 'devnet' ? 'Practice wallet on devnet' : target === SAMPLE ? 'Sample: a busy public trader wallet, read-only' : mine ? 'Your wallet' : 'Read-only'} · ${short(target)}`
+  const onCount = (items: Grade[]) => items.filter((g) => !excluded.has(g.holding.account)).length
+  const dead = result ? deadShare(result.grades) : null
 
   return (
     <View className="flex-1 bg-page">
-    <ScrollView className="flex-1" contentContainerClassName="px-5 pb-16" contentContainerStyle={{ paddingTop: insets.top + 16 }}>
-      <View className="flex-row items-center gap-2">
+    <ScrollView className="flex-1" contentContainerClassName="px-5 pb-16" contentContainerStyle={{ paddingTop: insets.top + 20 }}>
+      <View className="flex-row items-center gap-2.5">
         <Mark size={28} />
-        <Text className="font-head text-xl text-ink">Rent Back</Text>
+        <Text className="font-head text-[17px] text-ink">Rent Back</Text>
       </View>
-      <Text className="font-body text-base text-ink-2 mt-0.5">Dead tokens out, SOL back.</Text>
-
-      {/* The junk tipping out of the wallet, over the number it turns into. Hidden once a cleanup is sent. */}
-      {!sent.length ? <Image source={JUNK} accessibilityIgnoresInvertColors resizeMode="contain" className="self-center -mb-6 mt-1" style={{ width: 200, height: 176 }} /> : <View className="h-4" />}
-
-      {result && !busy && result.grades.some((g) => g.label === 'seeker') ? (
-        <View testID="seeker" className="rounded-xl bg-card px-4 py-2.5 mb-3 flex-row items-center gap-2" style={CARD_SM}>
-          <View className="w-2.5 h-2.5 rounded-full bg-deep" />
-          <Text className="flex-1 font-semi text-sm text-deep">Seeker wallet: it holds a Seeker Genesis Token, which Rent Back never touches.</Text>
-        </View>
-      ) : null}
+      <Text className="font-med text-base text-orange mt-1">Dead tokens out, SOL back.</Text>
 
       {busy || error || result ? (
-        <View className="rounded-3xl bg-card px-5 pt-5 pb-5" style={CARD}>
+        <View className="mt-6">
           {meta ? (
-            <View className="flex-row items-center gap-1.5 mb-3">
-              <View className="w-3 h-3 rounded-full bg-blue" />
-              <Text className="flex-1 font-semi text-[13px] text-ink-2">{meta}</Text>
+            <View className="self-start rounded-full border border-field px-3 py-1 mb-3.5">
+              <Text className="font-body text-[13px] text-ink">{meta}</Text>
             </View>
           ) : null}
           {busy ? (
-            <View className="flex-row items-center gap-3 py-6">
-              <ActivityIndicator color="#20294c" />
+            <View className="flex-row items-center gap-3 rounded-2xl bg-card px-4 py-5">
+              <ActivityIndicator color="#ff9f0a" />
               <Text className="flex-1 font-med text-base text-ink">{busy}</Text>
             </View>
           ) : null}
@@ -237,11 +228,11 @@ export default function Home() {
           {result && !busy ? (
             <View>
               {totals.totalLamports === 0 ? (
-                <Text testID="nothing-back" className="font-head text-[28px] leading-8 text-ink" style={TIGHT}>{sent.length ? 'All clean.' : waiting ? 'Nothing chosen yet.' : 'Nothing to take back: no dead, spam or empty token accounts in this wallet.'}</Text>
+                <Text testID="nothing-back" className="font-head text-[28px] leading-[34px] text-ink">{sent.length ? 'All clean.' : waiting ? 'Nothing chosen yet.' : 'Nothing to take back: no dead, spam or empty token accounts in this wallet.'}</Text>
               ) : null}
-              {totals.totalLamports > 0 ? <Text testID="total" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} className="font-head text-[52px] leading-[58px] text-ink" style={TIGHT}>{sol(totals.totalLamports)} SOL back</Text> : null}
-              {usd && totals.totalLamports > 0 ? <Text className="font-med text-base text-ink mt-2">about ${((totals.totalLamports / 1e9) * usd).toFixed(2)} at Coingecko's SOL price</Text> : null}
-              {totals.totalLamports > 0 ? <Text className="font-body text-[15px] leading-[21px] text-ink-2 mt-2">
+              {totals.totalLamports > 0 ? <Text testID="total" className="font-head text-[46px] leading-[48px] text-ink">{sol(totals.totalLamports)} SOL back</Text> : null}
+              {usd && totals.totalLamports > 0 ? <Text className="font-med text-lg text-orange mt-2.5">about ${((totals.totalLamports / 1e9) * usd).toFixed(2)} at Coingecko's SOL price</Text> : null}
+              {totals.totalLamports > 0 ? <Text className="font-body text-[15px] leading-[22px] text-ink-2 mt-2">
                 {(() => {
                   const closing = groups[0].items.filter((g) => !excluded.has(g.holding.account))
                   const empty = closing.filter((g) => g.label === 'empty').length
@@ -249,24 +240,32 @@ export default function Home() {
                   return totals.trimLamports > 0 ? `${close} · ${sol(totals.trimLamports)} from tokens you keep, whose deposits are above today's rent` : close
                 })()}
               </Text> : null}
-              {(() => { const d = deadShare(result.grades); return d.held && d.dead ? <Text testID="dead-share" className="font-body text-[15px] leading-[21px] text-ink-2 mt-1.5">{d.dead} of the {d.held} tokens it still holds are dead, unlisted or spam</Text> : null })()}
+              {dead && dead.held && dead.dead ? <Text testID="dead-share" className="font-body text-[15px] leading-[22px] text-ink-2 mt-1.5">{dead.dead} of the {dead.held} tokens it still holds are dead, unlisted or spam</Text> : null}
+              {/* Count tiles, like Big Mail's inbox counters: the same numbers as the group headers and the line above. */}
+              {groups[0].items.length || groups[2].items.length ? (
+                <View className="flex-row gap-2 mt-4">
+                  <Tile color="#ff453a" n={onCount(groups[0].items)} label={TITLES.close} />
+                  <Tile color="#30d158" n={onCount(groups[2].items)} label={TITLES.keep} />
+                  {dead && dead.held ? <Tile color="#ff9f0a" n={dead.dead} label={`dead of ${dead.held} held`} /> : null}
+                </View>
+              ) : null}
               {mine && totals.totalLamports > 0 ? (
-                <Pressable testID="get-back" onPress={() => void getItBack()} className="bg-ink mt-4 h-[52px] rounded-xl items-center justify-center active:opacity-80">
-                  <Text className="font-head text-lg text-white">Get {sol(totals.totalLamports)} SOL back</Text>
+                <Pressable testID="get-back" onPress={() => void getItBack()} className="bg-orange mt-4 h-[52px] rounded-full items-center justify-center active:opacity-80">
+                  <Text className="font-semi text-lg text-black" style={BOLD}>Get {sol(totals.totalLamports)} SOL back</Text>
                 </Pressable>
               ) : !mine && totals.totalLamports > 0 ? (
-                <Text className="font-body text-[15px] text-ink-2 mt-3.5 pt-3 border-t border-rule">Connect this wallet to get it back.</Text>
+                <Text className="font-body text-[15px] text-ink-2 mt-3.5">Connect this wallet to get it back.</Text>
               ) : totals.totalLamports === 0 && sent.length ? (
-                <Text className="font-body text-[15px] text-ink-2 mt-2">Cleaned up: the SOL from those accounts is back in this wallet.</Text>
+                <Text className="font-body text-[15px] leading-[22px] text-ink-2 mt-2">Cleaned up: the SOL from those accounts is back in this wallet.</Text>
               ) : totals.totalLamports === 0 && waiting ? (
-                <Text className="font-body text-[15px] text-ink-2 mt-2">Tokens no exchange lists are left out until you tick them, because LP and vault tokens look the same. Tap one below to include it.</Text>
+                <Text className="font-body text-[15px] leading-[22px] text-ink-2 mt-2">Tokens no exchange lists are left out until you tick them, because LP and vault tokens look the same. Tap one below to include it.</Text>
               ) : totals.totalLamports === 0 ? (
-                <Text className="font-body text-[15px] text-ink-2 mt-2">{network === 'devnet' ? 'Tap Airdrop me a junk token to see what happens when spam lands.' : 'Tap Sample wallet to see a busy one, or Practice on devnet to get tokens to clean up.'}</Text>
+                <Text className="font-body text-[15px] leading-[22px] text-ink-2 mt-2">{network === 'devnet' ? 'Tap Airdrop me a junk token to see what happens when spam lands.' : 'Tap Sample wallet to see a busy one, or Practice on devnet to get tokens to clean up.'}</Text>
               ) : null}
               {sent.map((s) => (
-                <Pressable key={s} onPress={() => void Linking.openURL(explorer(s))} className="mt-3 flex-row items-center gap-2 rounded-lg bg-tint px-3 py-2.5">
+                <Pressable key={s} onPress={() => void Linking.openURL(explorer(s))} className="mt-3 flex-row items-center gap-2 rounded-xl bg-card px-3.5 py-3">
                   <View className="w-2.5 h-2.5 rounded-full bg-ok" />
-                  <Text className="font-semi text-[15px] text-deep">Sent: {short(s)} on Solscan</Text>
+                  <Text className="font-med text-[15px] text-ink">Sent: {short(s)} on Solscan</Text>
                 </Pressable>
               ))}
             </View>
@@ -285,110 +284,136 @@ export default function Home() {
       </View>
 
       {network === 'devnet' ? (
-        <View className="rounded-3xl bg-ink p-5 mt-4">
-          <Text className="font-head text-lg text-white">Practice mode (devnet)</Text>
-          <Text className="font-body text-[15px] leading-[21px] text-edge mt-1.5">Connect a devnet wallet (the Fake Wallet works). We send it four practice tokens, each a copy of a real token graded from that token's Coingecko data, and 0.02 devnet SOL for fees. Then clean it up for real.</Text>
+        <View className="rounded-[20px] p-5 mt-4" style={GRADIENT}>
+          <Text className="font-head text-[19px] text-black">Practice mode (devnet)</Text>
+          <Text className="font-med text-[15px] leading-[21px] text-black mt-1.5">Connect a devnet wallet (the Fake Wallet works). We send it four practice tokens, each a copy of a real token graded from that token's Coingecko data, and 0.02 devnet SOL for fees. Then clean it up for real.</Text>
           {account && !copies ? (
-            <Pressable testID="practice" onPress={() => void practice()} className="bg-card mt-4 h-12 rounded-lg items-center justify-center active:opacity-80">
-              <Text className="font-head text-base text-ink">Send me practice tokens</Text>
+            <Pressable testID="practice" onPress={() => void practice()} className="bg-black mt-4 h-12 rounded-full items-center justify-center active:opacity-80">
+              <Text className="font-semi text-base text-white">Send me practice tokens</Text>
             </Pressable>
           ) : null}
           {account && copies ? (
             <>
-              <Text className="font-body text-[15px] leading-[21px] text-edge mt-3">Spam alerts: an airdrop of a token no exchange lists sets off the same alert your own wallet gets on the lock screen.</Text>
-              <Pressable testID="junk" onPress={() => void junk()} className="bg-card mt-3 h-12 rounded-lg items-center justify-center active:opacity-80">
-                <Text className="font-head text-base text-ink">Airdrop me a junk token</Text>
+              <Text className="font-med text-[15px] leading-[21px] text-black mt-3">Spam alerts: an airdrop of a token no exchange lists sets off the same alert your own wallet gets on the lock screen.</Text>
+              <Pressable testID="junk" onPress={() => void junk()} className="bg-black mt-3 h-12 rounded-full items-center justify-center active:opacity-80">
+                <Text className="font-semi text-base text-white">Airdrop me a junk token</Text>
               </Pressable>
             </>
           ) : null}
         </View>
       ) : null}
 
+      {result && !busy && result.grades.some((g) => g.label === 'seeker') ? (
+        <View testID="seeker" className="rounded-xl bg-card px-3.5 py-2.5 mt-3 border-l-4 border-purple">
+          <Text className="font-body text-sm text-ink">Seeker wallet: it holds a Seeker Genesis Token, which Rent Back never touches.</Text>
+        </View>
+      ) : null}
+
       <View className="flex-row gap-2 mt-3">
         <TextInput value={typed} onChangeText={setTyped} placeholder="Look up any wallet address" autoCapitalize="none" autoCorrect={false}
-          className="flex-1 h-11 bg-card border border-field rounded-lg px-3 font-body text-[15px] text-ink" placeholderTextColor="#676b89" />
+          className="flex-1 h-11 bg-card border border-field rounded-xl px-3.5 font-body text-[15px] text-ink" placeholderTextColor="#8e8e93" />
         <Chip onPress={() => { const t = typed.trim() || target; if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t)) setError('That is not a Solana wallet address.'); else if (t === target) void load(t); else setTarget(t) }} label="Check" />
       </View>
 
       {result && !busy ? (
         <View>
           {groups.map(({ a, items }) => items.length ? (
-            <View key={a} className="rounded-3xl bg-card px-4 pt-4 pb-1 mt-4" style={CARD_SM}>
-              <Text className="font-head text-[26px] leading-8 text-ink" style={TIGHT}>{TITLES[a]} · {(() => { const on = items.filter((g) => !excluded.has(g.holding.account)).length; return on === items.length ? items.length : `${on} of ${items.length}` })()}</Text>
-              <Text className="font-body text-[15px] leading-[21px] text-ink-2 mt-0.5 mb-1">{BLURB[a]}</Text>
-              {items.slice(0, 60).map((g, i) => <Row key={g.holding.account} first={i === 0} g={g} namesake={(symMints.get(g.market?.symbol ?? '')?.size ?? 0) > 1} twin={(mintCount.get(g.holding.mint) ?? 0) > 1} off={excluded.has(g.holding.account)}
-                onToggle={g.action === 'close' || g.action === 'keep' ? () => setExcluded((s) => { const n = new Set(s); n.has(g.holding.account) ? n.delete(g.holding.account) : n.add(g.holding.account); return n }) : undefined} />)}
-              {items.length > 60 ? <Text className="font-body text-[15px] text-ink-2 py-3">and {items.length - 60} more</Text> : null}
+            <View key={a} className="mt-6">
+              <Text className="font-head text-2xl text-ink">{TITLES[a]} · {(() => { const on = onCount(items); return on === items.length ? items.length : `${on} of ${items.length}` })()}</Text>
+              <Text className="font-body text-[15px] leading-[21px] text-ink-2 mt-1 mb-2.5">{BLURB[a]}</Text>
+              <View className="rounded-[20px] bg-card px-3.5">
+                {items.slice(0, 60).map((g, i) => <Row key={g.holding.account} first={i === 0} g={g} namesake={(symMints.get(g.market?.symbol ?? '')?.size ?? 0) > 1} twin={(mintCount.get(g.holding.mint) ?? 0) > 1} off={excluded.has(g.holding.account)}
+                  onToggle={g.action === 'close' || g.action === 'keep' ? () => setExcluded((s) => { const n = new Set(s); n.has(g.holding.account) ? n.delete(g.holding.account) : n.add(g.holding.account); return n }) : undefined} />)}
+                {items.length > 60 ? <Text className="font-body text-[15px] text-ink-2 py-3 border-t border-rule">and {items.length - 60} more</Text> : null}
+              </View>
               {a === 'sell' && mine && network === 'mainnet' && !offers ? (
-                <Pressable testID="quote-sells" onPress={() => void quoteSells(items)} className="bg-ink my-3 h-12 rounded-lg items-center justify-center active:opacity-80">
-                  <Text className="font-head text-base text-white">Get sell quotes</Text>
+                <Pressable testID="quote-sells" onPress={() => void quoteSells(items)} className="bg-orange mt-3 h-12 rounded-full items-center justify-center active:opacity-80">
+                  <Text className="font-semi text-base text-black" style={BOLD}>Get sell quotes</Text>
                 </Pressable>
               ) : null}
               {a === 'sell' && offers ? (
-                <View className="my-3 rounded-2xl bg-tint p-3">
+                <View className="mt-3 rounded-[20px] bg-card p-3.5">
                   {offers.map((o, i) => (
                     <Pressable key={o.g.holding.account} disabled={!o.q} onPress={() => setOffers((l) => l!.map((x) => x === o ? { ...x, on: !x.on } : x))} className={`py-2.5 ${i ? 'border-t border-rule' : ''} ${o.on ? '' : 'opacity-50'}`}>
-                      <Text className="font-semi text-base text-ink">{o.g.market?.symbol ?? short(o.g.holding.mint)} {o.q ? `→ ${sol(o.q.outLamports)} SOL` : ''}</Text>
+                      <Text className="font-med text-base text-ink">{o.g.market?.symbol ?? short(o.g.holding.mint)} {o.q ? `→ ${sol(o.q.outLamports)} SOL` : ''}</Text>
                       <Text className="font-body text-[13px] leading-[18px] text-ink-2 mt-0.5">
                         {o.q ? `Jupiter via ${o.q.route || 'best route'} · Coingecko value ${sol(o.cg)} SOL` : `Can't sell: ${o.why}`}
                         {o.gap !== null && o.gap > WARN_SHORTFALL ? ` · pays ${Math.round(o.gap * 100)}% less than Coingecko's price, left out (tap to include)` : ''}
                       </Text>
                     </Pressable>
                   ))}
-                  <Pressable testID="sell" onPress={() => void sellChosen()} className="bg-ink mt-2 h-12 rounded-lg items-center justify-center active:opacity-80">
-                    <Text className="font-head text-base text-white">Sell {offers.filter((o) => o.on && o.q).length} for {sol(offers.filter((o) => o.on && o.q).reduce((t, o) => t + o.q!.outLamports, 0))} SOL</Text>
+                  <Pressable testID="sell" onPress={() => void sellChosen()} className="bg-orange mt-2 h-12 rounded-full items-center justify-center active:opacity-80">
+                    <Text className="font-semi text-base text-black" style={BOLD}>Sell {offers.filter((o) => o.on && o.q).length} for {sol(offers.filter((o) => o.on && o.q).reduce((t, o) => t + o.q!.outLamports, 0))} SOL</Text>
                   </Pressable>
                 </View>
               ) : null}
             </View>
           ) : null)}
-          <Text className="font-body text-[13px] leading-[18px] text-ink-2 mt-5 px-1">Prices, liquidity, volume and token checks: data from CoinGecko (coingecko.com). Accounts: Solana {network === 'devnet' ? 'devnet (practice)' : 'mainnet'}.</Text>
+          <Text className="font-body text-[13px] leading-[18px] text-ink-3 mt-6 px-1">Prices, liquidity, volume and token checks: data from CoinGecko (coingecko.com). Accounts: Solana {network === 'devnet' ? 'devnet (practice)' : 'mainnet'}.</Text>
         </View>
       ) : null}
     </ScrollView>
       {/* The page colour behind the status bar, so rows don't scroll under the clock. */}
       <View pointerEvents="none" className="absolute top-0 left-0 right-0 bg-page" style={{ height: insets.top }} />
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
     </View>
   )
 }
 
-// Fold's card depth: a soft navy shadow, never grey.
-const CARD = { boxShadow: '0px 9px 25px rgba(33, 41, 74, 0.12)' }
-const CARD_SM = { boxShadow: '0px 1px 4px rgba(29, 39, 78, 0.10)' }
-const TIGHT = { letterSpacing: -1 }
-const JUNK = require('../../assets/junk-pile.png')
+// Big Mail's warm gradient: Apple's red, orange and yellow.
+const GRADIENT = { backgroundImage: 'linear-gradient(135deg, #ff453a 0%, #ff9f0a 60%, #ffd60a 100%)' }
+const BOLD = { fontWeight: '700' as const }
 
-// Rent Back's mark: the app icon's coin, small.
+// Rent Back's mark: the app icon, small.
 const MARK = require('../../assets/mark.png')
 function Mark({ size }: { size: number }) {
-  return <Image source={MARK} style={{ width: size, height: size, borderRadius: size * 0.28 }} />
+  return <Image source={MARK} style={{ width: size, height: size, borderRadius: size * 0.27 }} />
+}
+
+function Tile({ color, n, label }: { color: string; n: number; label: string }) {
+  return (
+    <View className="flex-1 rounded-2xl bg-card px-3 py-2.5">
+      <View className="w-[22px] h-[22px] rounded-full mb-1.5" style={{ backgroundColor: color }} />
+      <Text className="font-head text-[22px] leading-7 text-ink">{n}</Text>
+      <Text numberOfLines={1} className="font-body text-[13px] text-ink-2">{label}</Text>
+    </View>
+  )
 }
 
 function Chip({ label, onPress, primary, testID }: { label: string; onPress: () => void; primary?: boolean; testID?: string }) {
   return (
-    <Pressable testID={testID} onPress={onPress} className={`h-11 px-3.5 rounded-lg items-center justify-center border active:opacity-80 ${primary ? 'bg-ink border-ink' : 'bg-card border-edge'}`} style={primary ? undefined : CARD_SM}>
-      <Text className={`font-semi text-base ${primary ? 'text-white' : 'text-deep'}`}>{label}</Text>
+    <Pressable testID={testID} onPress={onPress} className={`h-11 px-4 rounded-full items-center justify-center active:opacity-80 ${primary ? 'bg-orange' : 'bg-card'}`}>
+      <Text className={`font-semi text-base ${primary ? 'text-black' : 'text-ink'}`} style={primary ? BOLD : undefined}>{label}</Text>
     </Pressable>
   )
+}
+
+// Label pills take the colour of what happens to the token: red for close, green for keep, purple for the Seeker token.
+const PILL: Record<string, { bg: string; fg: string }> = {
+  close: { bg: 'rgba(255,69,58,0.18)', fg: '#ff6961' },
+  sell: { bg: 'rgba(255,159,10,0.18)', fg: '#ffb340' },
+  keep: { bg: 'rgba(48,209,88,0.18)', fg: '#30d158' },
+  skip: { bg: '#2c2c2e', fg: '#a1a1a6' },
+  seeker: { bg: 'rgba(191,90,242,0.22)', fg: '#da8fff' },
 }
 
 // twin: the wallet has more than one account for this token, so the row names its account to tell them apart.
 // namesake: another token in this wallet uses the same symbol, so the row shows its mint address.
 function Row({ g, namesake, twin, off, onToggle, first }: { g: Grade; namesake?: boolean; twin?: boolean; off: boolean; onToggle?: () => void; first?: boolean }) {
   const m = g.market as (Grade['market'] & { imageUrl?: string | null }) | null
+  const pill = PILL[g.label === 'seeker' ? 'seeker' : g.action] ?? PILL.skip
   return (
-    <Pressable onPress={onToggle} className={`flex-row items-start gap-3 py-3 ${first ? '' : 'border-t border-tint'} ${off ? 'opacity-40' : ''}`}>
-      <View className="w-9 h-9 rounded-full bg-tint mt-0.5 overflow-hidden">{m?.imageUrl ? <Image source={{ uri: m.imageUrl }} className="w-9 h-9" /> : null}</View>
+    <Pressable onPress={onToggle} className={`flex-row items-start gap-3 py-3 ${first ? '' : 'border-t border-rule'} ${off ? 'opacity-40' : ''}`}>
+      <View className="w-9 h-9 rounded-full bg-edge mt-0.5 overflow-hidden">{m?.imageUrl ? <Image source={{ uri: m.imageUrl }} className="w-9 h-9" /> : null}</View>
       <View className="flex-1">
         <View className="flex-row flex-wrap items-center gap-x-1.5">
-          <Text className="font-semi text-base text-ink">{m?.symbol ?? short(g.holding.mint)}{namesake ? <Text className="font-body text-ink-3"> ({short(g.holding.mint)})</Text> : null}</Text>
-          <View className={`rounded-full px-2 py-px ${g.label === 'seeker' ? 'bg-ink' : 'bg-tint'}`}><Text className={`font-semi text-xs ${g.label === 'seeker' ? 'text-white' : 'text-ink-2'}`}>{g.label}</Text></View>
+          <Text className="font-med text-base text-ink">{m?.symbol ?? short(g.holding.mint)}{namesake ? <Text className="font-body text-ink-3"> ({short(g.holding.mint)})</Text> : null}</Text>
+          <View className="rounded-full px-2 py-px" style={{ backgroundColor: pill.bg }}><Text className="font-med text-xs" style={{ color: pill.fg }}>{g.label}</Text></View>
         </View>
         <Text className="font-body text-[13px] leading-[18px] text-ink-2 mt-0.5">{[...(twin ? [`one of several accounts for this token: ${short(g.holding.account)}`] : []), ...g.reasons].join(' · ')}</Text>
       </View>
       <View className="items-end">
-        <Text className="font-semi text-base text-ink">{g.lamportsBack ? `+${sol(g.lamportsBack)}` : ''}</Text>
+        <Text className="font-med text-base text-yellow">{g.lamportsBack ? `+${sol(g.lamportsBack)}` : ''}</Text>
         {onToggle ? <Text className="font-body text-[13px] text-ink-3">{off ? (g.optIn ? 'tap to include' : 'skipped') : 'tap to skip'}</Text> : null}
       </View>
     </Pressable>

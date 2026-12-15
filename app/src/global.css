@@ -1,25 +1,29 @@
 @import 'tailwindcss';
 @import 'uniwind';
 
-/* Rent Back look: Fold's system (fold.money), measured in design/refs/fold.
-   Navy ink, never black; pale grey page; white cards with a soft navy shadow; Figtree for GT Walsheim. */
+/* Rent Back look: Big Mail's system (getbigmail.com), measured in design/refs/bigmail.
+   Black page, #1c1c1e panels, white ink, Apple's system orange, yellow, red and purple as accents.
+   Archivo Expanded ExtraBold stands in for SharpGrotesk on headings; body text is the phone's own face (Roboto). */
 @theme {
-  --color-page: #f0f1f5;
-  --color-card: #ffffff;
-  --color-ink: #20294c;
-  --color-ink-2: #676b89;
-  --color-ink-3: #676b89;
-  --color-deep: #0a2d67;
-  --color-rule: #dddfe9;
-  --color-edge: #c7cbdb;
-  --color-field: #858aa4;
-  --color-tint: #f0f1f5;
-  --color-blue: #459af8;
-  --color-ok: #1f8a4c;
-  --color-bad: #c2353b;
+  --color-page: #000000;
+  --color-card: #1c1c1e;
+  --color-ink: #ffffff;
+  --color-ink-2: #a1a1a6;
+  --color-ink-3: #8e8e93;
+  --color-deep: #ffffff;
+  --color-rule: #2c2c2e;
+  --color-edge: #3a3a3c;
+  --color-field: #636366;
+  --color-tint: #2c2c2e;
+  --color-orange: #ff9f0a;
+  --color-yellow: #ffd60a;
+  --color-red: #ff453a;
+  --color-purple: #bf5af2;
+  --color-ok: #30d158;
+  --color-bad: #ff453a;
 
-  --font-body: 'Figtree-Regular';
-  --font-med: 'Figtree-Medium';
-  --font-semi: 'Figtree-SemiBold';
-  --font-head: 'Figtree-Bold';
+  --font-body: 'sans-serif';
+  --font-med: 'sans-serif-medium';
+  --font-semi: 'sans-serif-medium';
+  --font-head: 'ArchivoExpanded-ExtraBold';
 }
