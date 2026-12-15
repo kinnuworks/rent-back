@@ -14,6 +14,8 @@ One approval in your wallet sends the whole cleanup.
 
 **Walkthrough (2:44, one take on Android):** [youtu.be/qzWOwCtr2eY](https://youtu.be/qzWOwCtr2eY). **APK:** [latest release](https://github.com/kinnuworks/rent-back/releases/latest). **Try it in 30 seconds:** install the APK, open it, and the first screen shows a real public wallet already graded. Tap **Practice on devnet**, connect any devnet wallet (Solana Mobile's Fake Wallet works), tap **Send me practice tokens**, then **Get … SOL back** and approve.
 
+**dApp Store:** the APK is signed with Rent Back's own release key; the listing details are in [docs/DAPP_STORE.md](docs/DAPP_STORE.md). **Proof:** a cleanup signed in a wallet and confirmed on devnet ([transaction](https://explorer.solana.com/tx/5Es2q82r5n7hPwqtWSRJy8PqcUGc5TQ6YoXBK5Za3aAA4omtNSWVYC72xJtxqvtCJ986WLohrVHnd33QGeVqV9ZD?cluster=devnet)), and the back-test and break test in [Evidence](#evidence).
+
 <p>
 <img src="docs/img/core-loop.gif" width="260" alt="Opening the app: a public trader wallet is read and graded with Coingecko data, then the Close list scrolls">
 <img src="docs/img/sample-graded.png" width="260" alt="A public trader wallet graded: SOL back, then Close, Sell first and Keep">
