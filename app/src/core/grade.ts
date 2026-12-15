@@ -39,6 +39,8 @@ export type Grade = {
   valueUsd: number
   lamportsBack: number
   burn: boolean
+  /** Left out of the default cleanup; the user has to tick it. */
+  optIn?: boolean
 }
 
 export const WSOL_MINT = 'So11111111111111111111111111111111111111112'
@@ -62,7 +64,7 @@ export function grade(h: Holding, m: Market | null, rentFloorLamports: number): 
   if (h.rawAmount === '0') return out('close', 'empty', ['Empty account: nothing left in it'], h.lamports)
   if (h.decimals === 0)
     return out('keep', 'nft', ['An NFT or collectible (like the Seeker Genesis Token): Rent Back never burns these', trim > 0 ? 'The deposit above today\'s rent minimum still comes back to you' : 'Its deposit is already at today\'s minimum'], trim)
-  if (!m) return out('close', 'unlisted', ['Coingecko tracks no pool for this token on any DEX'], h.lamports, true)
+  if (!m) return { ...out('close', 'unlisted', ['Coingecko tracks no pool for this token on any DEX', 'Usually airdrop spam, but LP and vault tokens look the same: tap to include it'], h.lamports, true), optIn: true }
   if (m.honeypot === 'yes') return out('close', 'spam', ['Coingecko flags it as a honeypot: it can\'t be sold'], h.lamports, true)
 
   if (valueUsd < KEEP_VALUE_USD) {
@@ -78,9 +80,11 @@ export function grade(h: Holding, m: Market | null, rentFloorLamports: number): 
   return out('keep', 'live', why, trim)
 }
 
-export function solBack(grades: Grade[]) {
+/** Totals. withOptIn: false leaves out grades the user has to tick (the default cleanup). */
+export function solBack(grades: Grade[], { withOptIn = true } = {}) {
   let closeLamports = 0, trimLamports = 0, sellLamports = 0
   for (const g of grades) {
+    if (!withOptIn && g.optIn) continue
     if (g.action === 'close') closeLamports += g.lamportsBack
     else if (g.action === 'keep') trimLamports += g.lamportsBack
     else if (g.action === 'sell') sellLamports += g.lamportsBack

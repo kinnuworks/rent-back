@@ -7,7 +7,7 @@ export type Pantry = { wallet: string; mine: boolean; lamportsBack: number; toCl
 const KEY = 'rentback:pantry'
 
 export function summarize(wallet: string, mine: boolean, grades: Grade[], prev?: Pantry | null): Pantry {
-  const t = solBack(grades)
+  const t = solBack(grades, { withOptIn: false })
   const mints = grades.map((g) => g.holding.mint)
   const old = new Set(prev?.wallet === wallet ? prev.mints : mints)
   const newSpam = grades.filter((g) => !old.has(g.holding.mint) && (g.label === 'spam' || g.label === 'unlisted')).map((g) => g.market?.symbol ?? g.holding.mint.slice(0, 4))

@@ -56,6 +56,8 @@ export default function Home() {
     try {
       const r = await gradeWallet(owner, rpcUrl, undefined, network === 'devnet' ? copies ?? {} : undefined)
       setResult(r)
+      // tokens with no Coingecko pool may be LP or vault tokens: left out until ticked
+      setExcluded(new Set(r.grades.filter((g) => g.optIn).map((g) => g.holding.account)))
       solUsd().then(setUsd, () => setUsd(null))
       if (network === 'mainnet') {
         const prev = await loadPantry()
@@ -266,7 +268,7 @@ function Row({ g, off, onToggle }: { g: Grade; off: boolean; onToggle?: () => vo
       </View>
       <View className="items-end">
         <Text className="text-gray-900 dark:text-white">{g.lamportsBack ? `+${sol(g.lamportsBack)}` : ''}</Text>
-        {onToggle ? <Text className="text-xs text-gray-500">{off ? 'skipped' : 'tap to skip'}</Text> : null}
+        {onToggle ? <Text className="text-xs text-gray-500">{off ? (g.optIn ? 'tap to include' : 'skipped') : 'tap to skip'}</Text> : null}
       </View>
     </Pressable>
   )
