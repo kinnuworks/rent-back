@@ -1,0 +1,16 @@
+{
+  "name": "rent-back-proxy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test lib/"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@solana/kit": "^8.4.0",
+    "@solana-program/token": "^0.18.0",
+    "@solana-program/system": "latest"
+  }
+}
