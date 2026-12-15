@@ -2,7 +2,7 @@
 // Token-level OHLCV needs a paid plan, so this reads the pool OHLCV the Demo key allows: two calls per token, cached an hour.
 import { cgGet, HttpError, parseMints } from './cg.ts'
 
-export type History = { pool: string; dex: string | null; days: number; peakUsd: number; peakAt: string; lastUsd: number; dropPct: number }
+export type History = { pool: string; dex: string | null; days: number; peakUsd: number; peakAt: string; lastUsd: number; lastAt: string; dropPct: number }
 
 /** Daily candles [time, open, high, low, close, volume], any order, to peak / today / drop. Null when nothing traded. */
 export function summarize(list: number[][]): Omit<History, 'pool' | 'dex'> | null {
@@ -10,7 +10,8 @@ export function summarize(list: number[][]): Omit<History, 'pool' | 'dex'> | nul
   if (!c.length) return null
   const peak = c.reduce((p, r) => (Number(r[2]) > Number(p[2]) ? r : p))
   const peakUsd = Number(peak[2]), lastUsd = Number(c[c.length - 1][4])
-  return { days: c.length, peakUsd, peakAt: new Date(peak[0] * 1000).toISOString().slice(0, 10), lastUsd,
+  const day = (t: number) => new Date(t * 1000).toISOString().slice(0, 10)
+  return { days: c.length, peakUsd, peakAt: day(peak[0]), lastUsd, lastAt: day(c[c.length - 1][0]),
     dropPct: Math.round(Math.max(0, 1 - lastUsd / peakUsd) * 10000) / 100 }
 }
 

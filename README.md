@@ -67,7 +67,7 @@ All market data comes from Coingecko's onchain API, called through a small proxy
 
 - `GET /onchain/networks/solana/tokens/multi/{addresses}`: price, total pool liquidity and 24-hour volume for up to 30 tokens per call. This decides Close, Sell first or Keep ([app/src/core/grade.ts](app/src/core/grade.ts)).
 - `GET /onchain/networks/solana/tokens/{address}/info`: the honeypot flag, mint and freeze authority, holder count and GeckoTerminal score. A honeypot is graded as spam whatever price it shows.
-- `GET /onchain/networks/solana/tokens/{address}/pools` and `GET /onchain/networks/solana/pools/{pool}/ohlcv/day`: tap Price history on a token and its deepest pool's last 180 days of daily candles show how far it fell and when it peaked, for example "Coingecko: down 65.5% from its high of $0.00000515 on 5 Jul (last 180 days)" for BONK on 15 Dec ([proxy/lib/history.ts](proxy/lib/history.ts)).
+- `GET /onchain/networks/solana/tokens/{address}/pools` and `GET /onchain/networks/solana/pools/{pool}/ohlcv/day`: tap Price history on a token and its deepest pool's last 180 days of daily candles show how far it fell and when it peaked, for example "Coingecko: down 65.5% from its high of $0.00000515 on 5 Jul" for BONK on 15 Dec, plus when it last traded if that was days ago ([proxy/lib/history.ts](proxy/lib/history.ts)).
 - Every screen and the widget that show this data say "data from CoinGecko".
 
 ## How Solana Mobile is used
