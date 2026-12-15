@@ -47,3 +47,13 @@ test('closing the wrapped-SOL account back to the owner after the swap is allowe
   assert.doesNotThrow(() => checkSwap(close(OWNER), OWNER))
   assert.throws(() => checkSwap(close(THIEF), OWNER), /refused/)
 })
+
+test('creating a token account is allowed only for the owner, never for another wallet at the owner\'s cost', () => {
+  const ATA = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'
+  const WSOL = 'So11111111111111111111111111111111111111112'
+  const create = (wallet: string) => tx([jup, { programAddress: ATA, accounts: [
+    { address: OWNER, role: AccountRole.WRITABLE_SIGNER }, { address: ACCT, role: AccountRole.WRITABLE }, { address: wallet, role: AccountRole.READONLY },
+    { address: WSOL, role: AccountRole.READONLY }, { address: SYSTEM, role: AccountRole.READONLY }, { address: TOKEN, role: AccountRole.READONLY }], data: [1] }])
+  assert.doesNotThrow(() => checkSwap(create(OWNER), OWNER))
+  assert.throws(() => checkSwap(create(THIEF), OWNER), /refused/)
+})
