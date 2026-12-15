@@ -10,6 +10,7 @@ export default async function handler(req: any, res: any) {
     const [wallet] = parseMints(new URL(req.url, 'http://x').searchParams.get('wallet'), 1)
     res.status(200).json(await givePractice(wallet))
   } catch (e: any) {
-    res.status(e instanceof HttpError ? e.status : 500).json({ error: e instanceof HttpError ? e.message : `server error: ${String(e?.message ?? e).slice(0, 200)}` })
+    if (!(e instanceof HttpError)) console.error('practice failed', e)
+    res.status(e instanceof HttpError ? e.status : 500).json({ error: e instanceof HttpError ? e.message : 'server error' })
   }
 }

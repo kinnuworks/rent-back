@@ -64,8 +64,29 @@ export function mapInfo(json: any): InfoRow {
   }
 }
 
+// One budget for all callers of this instance: Coingecko Demo keys allow 30 calls a minute and a monthly credit cap,
+// so no caller, or crowd of callers, can spend more than this through us.
+const PER_MINUTE = 25, PER_DAY = 3000
+let minute = { n: 0, t: 0 }, day = { n: 0, t: 0 }
+export function budget(now = Date.now()) {
+  if (now - minute.t > 60_000) minute = { n: 0, t: now }
+  if (now - day.t > 86_400_000) day = { n: 0, t: now }
+  if (minute.n >= PER_MINUTE) throw new HttpError(503, 'Coingecko is busy for us right now, try again in a minute')
+  if (day.n >= PER_DAY) throw new HttpError(503, 'our Coingecko budget for today is used up')
+  minute.n++; day.n++
+}
+
+// Answers cached per token, so repeat scans and reordered lists cost nothing.
+const cache = new Map<string, { v: unknown; t: number }>()
+function cached<T>(key: string, ttl: number, now = Date.now()): { hit: boolean; v?: T } {
+  const c = cache.get(key)
+  return c && now - c.t < ttl ? { hit: true, v: c.v as T } : { hit: false }
+}
+export function _resetForTests() { cache.clear(); minute = { n: 0, t: 0 }; day = { n: 0, t: 0 } }
+
 export async function cgGet(path: string, env = process.env): Promise<any> {
   const { url, headers } = cgBase(env)
+  budget()
   const r = await fetch(url + path, { headers })
   if (r.status === 429) throw new HttpError(429, 'Coingecko rate limit, try again in a minute')
   if (!r.ok) throw new HttpError(502, `Coingecko answered ${r.status}`)
@@ -74,14 +95,28 @@ export async function cgGet(path: string, env = process.env): Promise<any> {
 
 export async function market(mints: string[], env = process.env) {
   const out: Record<string, MarketRow> = {}
-  for (let i = 0; i < mints.length; i += 30) {
-    Object.assign(out, mapMulti(await cgGet(`/networks/${SOLANA}/tokens/multi/${mints.slice(i, i + 30).join(',')}`, env)))
+  const missing: string[] = []
+  for (const m of mints) {
+    const c = cached<MarketRow | null>('m:' + m, 60_000)
+    if (!c.hit) missing.push(m)
+    else if (c.v) out[m] = c.v
+  }
+  const sorted = [...missing].sort()
+  for (let i = 0; i < sorted.length; i += 30) {
+    const part = sorted.slice(i, i + 30)
+    const got = mapMulti(await cgGet(`/networks/${SOLANA}/tokens/multi/${part.join(',')}`, env))
+    const now = Date.now()
+    for (const m of part) { cache.set('m:' + m, { v: got[m] ?? null, t: now }); if (got[m]) out[m] = got[m] }
   }
   return out
 }
 
 export async function info(mint: string, env = process.env) {
-  return mapInfo(await cgGet(`/networks/${SOLANA}/tokens/${mint}/info`, env))
+  const c = cached<InfoRow>('i:' + mint, 3_600_000)
+  if (c.hit) return c.v!
+  const v = mapInfo(await cgGet(`/networks/${SOLANA}/tokens/${mint}/info`, env))
+  cache.set('i:' + mint, { v, t: Date.now() })
+  return v
 }
 
 // A small per-IP limit so nobody can drain the key's monthly credits through us.

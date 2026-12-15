@@ -29,11 +29,21 @@ const DEVNET_WS = DEVNET.replace(/^http/, 'ws')
 export const PRACTICE_SOL_LAMPORTS = 20_000_000n // 0.02 devnet SOL, enough for the cleanup's fees
 
 const given = new Map<string, number>()
+// Whole-instance cap so a script with fresh addresses can't drain the devnet wallet that pays for practice tokens.
+const PER_HOUR = 20
+let hour = { n: 0, t: 0 }
+export function practiceBudget(now = Date.now()) {
+  if (now - hour.t > 3_600_000) hour = { n: 0, t: now }
+  if (hour.n >= PER_HOUR) throw new HttpError(429, 'practice tokens are busy, try again within the hour')
+  hour.n++
+}
 
 export async function givePractice(wallet: string, env: Record<string, string | undefined> = process.env, now = Date.now()) {
   if (!env.DEVNET_MINTER_KEY) throw new HttpError(503, 'DEVNET_MINTER_KEY is not set on the server')
   const last = given.get(wallet)
   if (last && now - last < 60 * 60_000) throw new HttpError(429, 'this wallet already got practice tokens in the last hour')
+  practiceBudget(now)
+  given.set(wallet, now) // marked before sending, so parallel calls for one wallet can't all pass
   const owner = address(wallet) as Address
   const minter = await createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(env.DEVNET_MINTER_KEY)))
   const rpc = createSolanaRpc(DEVNET)
@@ -42,6 +52,7 @@ export async function givePractice(wallet: string, env: Record<string, string | 
   const rent = await rpc.getMinimumBalanceForRentExemption(space).send()
   const { value: funds } = await rpc.getBalance(minter.address).send()
   // each run costs 4 mints, up to 4 token accounts, 0.02 SOL for the wallet and fees: keep 0.05 SOL as the floor
+  if (funds < 50_000_000n) given.delete(wallet)
   if (funds < 50_000_000n) throw new HttpError(503, 'practice tokens are paused: the devnet wallet that pays for them is out of devnet SOL')
   const { value: lifetime } = await rpc.getLatestBlockhash().send()
 
@@ -60,7 +71,9 @@ export async function givePractice(wallet: string, env: Record<string, string | 
     await send(tx as any, { commitment: 'confirmed' })
     return { mint: mint.address, account: ata, symbol: c.symbol, copyOf: c.copyOf, why: c.why, signature: getSignatureFromTransaction(tx) }
   })
+  const { value: has } = await rpc.getBalance(owner).send()
   const fund = (async () => {
+    if (has >= PRACTICE_SOL_LAMPORTS) return null // the wallet can already pay its own fees
     const msg = pipe(createTransactionMessage({ version: 0 }), (m) => setTransactionMessageFeePayerSigner(minter, m),
       (m) => setTransactionMessageLifetimeUsingBlockhash(lifetime, m),
       (m) => appendTransactionMessageInstructions([getTransferSolInstruction({ source: minter, destination: owner, amount: PRACTICE_SOL_LAMPORTS })], m))
@@ -70,6 +83,5 @@ export async function givePractice(wallet: string, env: Record<string, string | 
   })()
   const tokens = await Promise.all(jobs)
   const funded = await fund
-  given.set(wallet, now)
   return { cluster: 'devnet', wallet, solSignature: funded, tokens }
 }
