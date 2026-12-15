@@ -2,7 +2,7 @@
 
 ![Rent Back: dead tokens out, SOL back](docs/img/hero.png)
 
-Rent Back is an Android app for Solana phones. It grades every token in your wallet with Coingecko data and gets back the SOL locked in the accounts you no longer need.
+Rent Back is an Android app for Solana phones. It grades every token in your wallet with Coingecko data and gets back the SOL locked in the accounts you no longer need. On a Seeker it recognises the Seeker Genesis Token, shows a Seeker badge and never touches the token, and the lookup box takes .skr names such as alice.skr.
 
 Every token account on Solana holds a SOL deposit (Solana calls it rent). Wallets that have traded memecoins or caught airdrops hold dozens of these accounts: a few live tokens, plus dead ones, spam and empty accounts. Rent Back reads them all and sorts each token:
 
