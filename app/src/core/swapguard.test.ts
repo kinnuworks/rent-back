@@ -57,3 +57,30 @@ test('creating a token account is allowed only for the owner, never for another 
   assert.doesNotThrow(() => checkSwap(create(OWNER), OWNER))
   assert.throws(() => checkSwap(create(THIEF), OWNER), /refused/)
 })
+
+const CB = 'ComputeBudget111111111111111111111111111111'
+const u32 = (n: number) => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255]
+
+test('a second Jupiter instruction (a hidden extra swap) is refused', () => {
+  assert.throws(() => checkSwap(tx([jup, jup]), OWNER), /refused/)
+})
+
+test('a priority fee above the cap is refused; a normal one passes', () => {
+  const fee = (limit: number, microLamports: number) => tx([
+    { programAddress: CB, accounts: [], data: [2, ...u32(limit)] },
+    { programAddress: CB, accounts: [], data: [3, ...u64(microLamports)] }, jup])
+  assert.doesNotThrow(() => checkSwap(fee(300_000, 100_000), OWNER))
+  assert.throws(() => checkSwap(fee(1_400_000, 1_000_000_000), OWNER), /fee/)
+})
+
+test('token accounts may be created only for the mints in the swap', () => {
+  const ATA = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'
+  const WSOL = 'So11111111111111111111111111111111111111112'
+  const OTHER = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'
+  const create = (mint: string, disc: number[]) => tx([jup, { programAddress: ATA, accounts: [
+    { address: OWNER, role: AccountRole.WRITABLE_SIGNER }, { address: ACCT, role: AccountRole.WRITABLE }, { address: OWNER, role: AccountRole.READONLY },
+    { address: mint, role: AccountRole.READONLY }, { address: SYSTEM, role: AccountRole.READONLY }, { address: TOKEN, role: AccountRole.READONLY }], data: disc }])
+  assert.doesNotThrow(() => checkSwap(create(WSOL, [1]), OWNER, undefined, [WSOL]))
+  assert.throws(() => checkSwap(create(OTHER, [1]), OWNER, undefined, [WSOL]), /refused/)
+  assert.throws(() => checkSwap(create(WSOL, [2]), OWNER, undefined, [WSOL]), /refused/)
+})
