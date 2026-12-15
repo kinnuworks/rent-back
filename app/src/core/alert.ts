@@ -18,6 +18,6 @@ export function spamAlert(p: PantryLike): { title: string; body: string } | null
   const sol = (p.lamportsBack / 1e9).toFixed(p.lamportsBack >= 1e8 ? 2 : 3)
   return {
     title: n === 1 ? 'A junk token just landed in your wallet' : `${n} junk tokens just landed in your wallet`,
-    body: `${names}: spam or listed on no exchange. Tap to review them; ${sol} SOL is waiting.`,
+    body: `${names}: spam or listed on no exchange. Tap to review ${n === 1 ? 'it' : 'them'}${p.lamportsBack > 0 ? `; ${sol} SOL is waiting` : ''}.`,
   }
 }

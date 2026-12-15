@@ -93,6 +93,8 @@ export default function Home() {
 
   const chosen = useMemo(() => (result?.grades ?? []).filter((g) => !excluded.has(g.holding.account)), [result, excluded])
   const totals = useMemo(() => solBack(chosen), [chosen])
+  // Opt-in tokens on screen but not ticked: the wallet isn't clean, the user just hasn't chosen them.
+  const waiting = (result?.grades ?? []).some((g) => g.optIn && excluded.has(g.holding.account))
   // The button acts only when the result on screen is this connected wallet's own, not a slower earlier load.
   const mine = !!account && account.address.toString() === target && result?.owner === target
 
@@ -239,7 +241,7 @@ export default function Home() {
       <View className="flex-row gap-2 mb-4">
         <TextInput value={typed} onChangeText={setTyped} placeholder="Look up any wallet address" autoCapitalize="none" autoCorrect={false}
           className="flex-1 border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-900 dark:text-white" placeholderTextColor="#888" />
-        <Pressable onPress={() => { const t = typed.trim(); if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t)) setError('That is not a Solana wallet address.'); else if (t === target) void load(t); else setTarget(t) }} className="bg-gray-900 dark:bg-white px-4 py-3 rounded-xl">
+        <Pressable onPress={() => { const t = typed.trim() || target; if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t)) setError('That is not a Solana wallet address.'); else if (t === target) void load(t); else setTarget(t) }} className="bg-gray-900 dark:bg-white px-4 py-3 rounded-xl">
           <Text className="text-white dark:text-black font-semibold">Check</Text>
         </Pressable>
       </View>
@@ -262,7 +264,7 @@ export default function Home() {
           ) : null}
           <View className="rounded-2xl bg-gray-100 dark:bg-gray-900 p-4 mb-4">
             {totals.totalLamports === 0 ? (
-              <Text testID="nothing-back" className="text-2xl font-bold text-gray-900 dark:text-white">{sent.length ? 'All clean.' : 'Nothing to take back: no dead, spam or empty token accounts in this wallet.'}</Text>
+              <Text testID="nothing-back" className="text-2xl font-bold text-gray-900 dark:text-white">{sent.length ? 'All clean.' : waiting ? 'Nothing chosen yet.' : 'Nothing to take back: no dead, spam or empty token accounts in this wallet.'}</Text>
             ) : null}
             {totals.totalLamports > 0 ? <Text testID="total" className="text-4xl font-extrabold text-gray-900 dark:text-white">{sol(totals.totalLamports)} SOL back</Text> : null}
             {usd && totals.totalLamports > 0 ? <Text className="text-gray-600 dark:text-gray-300">about ${((totals.totalLamports / 1e9) * usd).toFixed(2)} at Coingecko's SOL price</Text> : null}
@@ -283,8 +285,10 @@ export default function Home() {
               <Text className="text-gray-500 mt-2">Connect this wallet to get it back.</Text>
             ) : totals.totalLamports === 0 && sent.length ? (
               <Text className="text-gray-500 mt-2">Cleaned up: the SOL from those accounts is back in this wallet.</Text>
+            ) : totals.totalLamports === 0 && waiting ? (
+              <Text className="text-gray-500 mt-2">Tokens no exchange lists are left out until you tick them, because LP and vault tokens look the same. Tap one below to include it.</Text>
             ) : totals.totalLamports === 0 ? (
-              <Text className="text-gray-500 mt-2">Tap Sample wallet to see a busy one, or Practice on devnet to get tokens to clean up.</Text>
+              <Text className="text-gray-500 mt-2">{network === 'devnet' ? 'Tap Airdrop me a junk token to see what happens when spam lands.' : 'Tap Sample wallet to see a busy one, or Practice on devnet to get tokens to clean up.'}</Text>
             ) : null}
             {sent.map((s) => (
               <Text key={s} onPress={() => void Linking.openURL(explorer(s))} className="text-blue-600 mt-2">Sent: {short(s)} on Solscan</Text>
