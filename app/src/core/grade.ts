@@ -70,8 +70,21 @@ export function grade(h: Holding, m: Market | null, rentFloorLamports: number): 
     return out('keep', 'nft', ['An NFT or collectible (like the Seeker Genesis Token): Rent Back never burns these', trim > 0 ? 'The deposit above today\'s rent minimum still comes back to you' : 'Its deposit is already at today\'s minimum'], trim)
   if (!m) return { ...out('close', 'unlisted', ['Coingecko tracks no pool for this token on any DEX', 'Usually airdrop spam, but LP and vault tokens look the same: tap to include it'], h.lamports, true), optIn: true }
   if (m.honeypot === 'yes') return out('close', 'spam', ['Coingecko flags it as a honeypot: it can\'t be sold'], h.lamports, true)
-  if (![m.priceUsd, m.liquidityUsd, m.volume24hUsd].every((v) => typeof v === 'number' && Number.isFinite(v)) || m.priceUsd < 0)
-    return out('keep', 'live', ['Coingecko sent no usable price or pool figures for it right now, so Rent Back leaves it alone', trim > 0 ? 'The deposit above today\'s rent minimum still comes back to you' : 'Its deposit is already at today\'s minimum'], trim)
+  const deposit = trim > 0 ? 'The deposit above today\'s rent minimum still comes back to you' : 'Its deposit is already at today\'s minimum'
+  const fig = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null)
+  const liquidity = fig(m.liquidityUsd)
+  // No price from Coingecko: the pools cap what the tokens could ever fetch. Under $1 is dead; up to $100 waits for the
+  // user's tick; anything more, or no pool figure at all, is left alone.
+  if (m.priceUsd === null) {
+    const why = `Coingecko has no price for it and its pools hold only ${usd(liquidity ?? 0)}`
+    if (liquidity !== null && liquidity < 1) return { ...out('close', 'dead', [why, 'Nobody could pay you more than that for it'], h.lamports, true), valueUsd: 0 }
+    if (liquidity !== null && liquidity < DEAD_LIQUIDITY_USD) return { ...out('close', 'dead', [why, 'Tap to include it if you know it is worthless'], h.lamports, true), valueUsd: 0, optIn: true }
+    return { ...out('keep', 'live', ['Coingecko sent no price for it right now, so Rent Back leaves it alone', deposit], trim), valueUsd: 0 }
+  }
+  // A price that is there but unreadable is never acted on.
+  if (fig(m.priceUsd) === null || !Number.isFinite(m.priceUsd)) return { ...out('keep', 'live', ['Coingecko sent no usable price for it right now, so Rent Back leaves it alone', deposit], trim), valueUsd: 0 }
+  // With a price, a pool or volume figure Coingecko leaves out means nothing trades there.
+  m = { ...m, liquidityUsd: liquidity ?? 0, volume24hUsd: fig(m.volume24hUsd) ?? 0 }
 
   if (valueUsd < KEEP_VALUE_USD) {
     if (m.liquidityUsd < DEAD_LIQUIDITY_USD)
