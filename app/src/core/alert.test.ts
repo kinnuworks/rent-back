@@ -33,3 +33,14 @@ test('with nothing chosen yet (unlisted tokens are opt-in) the alert names no SO
   assert.equal(a.body, 'DJRP: spam or listed on no exchange. Tap to review it.')
   assert.doesNotMatch(a.body, /0\.000/)
 })
+
+test('any domain, short link or spaced-out link in a name is filtered, whatever its ending (bug check at e530b07)', () => {
+  for (const bad of ['claim-sol.live', 'bit.ly/3xYz', 'airdrop.cc', 'claim.ink', 't . me/scam', 'visit claim[.]sol', 'go to x dot com']) {
+    const a = spamAlert({ ...base, newSpam: [bad] })!
+    assert.equal(a.body, '1 token: spam or listed on no exchange. Tap to review it; 0.025 SOL is waiting.', bad)
+  }
+})
+
+test('a plain token name with no link still shows', () => {
+  assert.match(spamAlert({ ...base, newSpam: ['Dr Pepe 2.0'] })!.body, /^Dr Pepe 2\.0:/)
+})
