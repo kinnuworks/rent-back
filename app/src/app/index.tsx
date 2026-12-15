@@ -145,6 +145,8 @@ export default function Home() {
   }
 
   const groups = (['close', 'sell', 'keep', 'skip'] as const).map((a) => ({ a, items: (result?.grades ?? []).filter((g) => g.action === a) }))
+  const symMints = new Map<string, Set<string>>()
+  for (const g of result?.grades ?? []) { const sym = g.market?.symbol; if (sym) symMints.set(sym, (symMints.get(sym) ?? new Set()).add(g.holding.mint)) }
   const mintCount = new Map<string, number>()
   for (const g of result?.grades ?? []) mintCount.set(g.holding.mint, (mintCount.get(g.holding.mint) ?? 0) + 1)
 
@@ -206,7 +208,7 @@ export default function Home() {
         <View>
           <View className="rounded-2xl bg-gray-100 dark:bg-gray-900 p-4 mb-4">
             {totals.totalLamports === 0 ? (
-              <Text testID="nothing-back" className="text-2xl font-bold text-gray-900 dark:text-white">Nothing to take back here: no dead, spam or empty token accounts in this wallet.</Text>
+              <Text testID="nothing-back" className="text-2xl font-bold text-gray-900 dark:text-white">Nothing to take back: no dead, spam or empty token accounts in this wallet.</Text>
             ) : null}
             {totals.totalLamports > 0 ? <Text testID="total" className="text-4xl font-extrabold text-gray-900 dark:text-white">{sol(totals.totalLamports)} SOL back</Text> : null}
             {usd && totals.totalLamports > 0 ? <Text className="text-gray-600 dark:text-gray-300">about ${((totals.totalLamports / 1e9) * usd).toFixed(2)} at Coingecko's SOL price</Text> : null}
@@ -223,11 +225,11 @@ export default function Home() {
               <Pressable testID="get-back" onPress={() => void getItBack()} className="bg-green-600 mt-3 px-4 py-3 rounded-xl items-center">
                 <Text className="text-white font-bold text-lg">Get {sol(totals.totalLamports)} SOL back</Text>
               </Pressable>
-            ) : !mine ? (
+            ) : !mine && totals.totalLamports > 0 ? (
               <Text className="text-gray-500 mt-2">Connect this wallet to get it back.</Text>
-            ) : (
-              <Text className="text-gray-500 mt-2">Nothing to take back here.</Text>
-            )}
+            ) : totals.totalLamports === 0 ? (
+              <Text className="text-gray-500 mt-2">Tap Sample wallet to see a busy one, or Practice on devnet to get tokens to clean up.</Text>
+            ) : null}
             {sent.map((s) => (
               <Text key={s} onPress={() => void Linking.openURL(explorer(s))} className="text-blue-600 mt-2">Sent: {short(s)} on Solscan</Text>
             ))}
@@ -237,7 +239,7 @@ export default function Home() {
             <View key={a} className="mb-5">
               <Text className="text-xl font-bold text-gray-900 dark:text-white">{TITLES[a]} · {(() => { const on = items.filter((g) => !excluded.has(g.holding.account)).length; return on === items.length ? items.length : `${on} of ${items.length}` })()}</Text>
               <Text className="text-gray-500 mb-2">{BLURB[a]}</Text>
-              {items.slice(0, 60).map((g) => <Row key={g.holding.account} g={g} twin={(mintCount.get(g.holding.mint) ?? 0) > 1} off={excluded.has(g.holding.account)}
+              {items.slice(0, 60).map((g) => <Row key={g.holding.account} g={g} namesake={(symMints.get(g.market?.symbol ?? '')?.size ?? 0) > 1} twin={(mintCount.get(g.holding.mint) ?? 0) > 1} off={excluded.has(g.holding.account)}
                 onToggle={g.action === 'close' || g.action === 'keep' ? () => setExcluded((s) => { const n = new Set(s); n.has(g.holding.account) ? n.delete(g.holding.account) : n.add(g.holding.account); return n }) : undefined} />)}
               {items.length > 60 ? <Text className="text-gray-500">and {items.length - 60} more</Text> : null}
               {a === 'sell' && mine && network === 'mainnet' && !offers ? (
@@ -272,13 +274,14 @@ export default function Home() {
 }
 
 // twin: the wallet has more than one account for this token, so the row names its account to tell them apart.
-function Row({ g, twin, off, onToggle }: { g: Grade; twin?: boolean; off: boolean; onToggle?: () => void }) {
+// namesake: another token in this wallet uses the same symbol, so the row shows its mint address.
+function Row({ g, namesake, twin, off, onToggle }: { g: Grade; namesake?: boolean; twin?: boolean; off: boolean; onToggle?: () => void }) {
   const m = g.market as (Grade['market'] & { imageUrl?: string | null }) | null
   return (
     <Pressable onPress={onToggle} className={`flex-row items-center gap-3 py-2 border-b border-gray-100 dark:border-gray-900 ${off ? 'opacity-40' : ''}`}>
       {m?.imageUrl ? <Image source={{ uri: m.imageUrl }} className="w-8 h-8 rounded-full" /> : <View className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-800" />}
       <View className="flex-1">
-        <Text className="font-semibold text-gray-900 dark:text-white">{m?.symbol ?? short(g.holding.mint)} <Text className="text-gray-500 font-normal">{g.label}</Text></Text>
+        <Text className="font-semibold text-gray-900 dark:text-white">{m?.symbol ?? short(g.holding.mint)}{namesake ? <Text className="text-gray-500 font-normal"> ({short(g.holding.mint)})</Text> : null} <Text className="text-gray-500 font-normal">{g.label}</Text></Text>
         <Text className="text-gray-500 text-xs">{[...(twin ? [`one of several accounts for this token: ${short(g.holding.account)}`] : []), ...g.reasons].join(' · ')}</Text>
       </View>
       <View className="items-end">
