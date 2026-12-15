@@ -22,6 +22,14 @@ def wait_for(pattern, timeout=60):
 def shot(name): open(os.path.join(OUT, name), "wb").write(subprocess.run([ADB, "exec-out", "screencap", "-p"], capture_output=True).stdout)
 
 if PKG not in adb("shell", "pm", "list", "packages"): raise SystemExit("FAIL: Rent Back is not installed on the device")
+# A recorder left on the phone by an earlier run holds the video encoder; stop it first.
+def stop_recorder():
+    adb("shell", "pkill", "-INT", "screenrecord", check=False)
+    for _ in range(20):
+        if "screenrecord" not in adb("shell", "ps", "-A", check=False): return
+        time.sleep(0.5)
+    adb("shell", "pkill", "-KILL", "screenrecord", check=False)
+stop_recorder()
 rec = subprocess.Popen([ADB, "shell", "screenrecord", "--time-limit", "120", "/sdcard/demo-path.mp4"])
 try:
     # Start from what a judge sees on a fresh install: no wallet connected, no saved state from earlier runs.
@@ -51,6 +59,6 @@ try:
     if "Pantry" not in adb("shell", "dumpsys", "appwidget"): raise SystemExit("FAIL: widget provider not registered")
     print("widget provider: registered")
 finally:
-    time.sleep(1); rec.terminate(); time.sleep(2)
+    time.sleep(1); stop_recorder(); rec.terminate(); time.sleep(1)
     subprocess.run([ADB, "pull", "/sdcard/demo-path.mp4", os.path.join(OUT, "demo-path.mp4")], capture_output=True)
 print("PASS: demo path")
