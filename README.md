@@ -12,7 +12,7 @@ Every token account on Solana holds a SOL deposit (Solana calls it rent). Wallet
 
 One approval in your wallet sends the whole cleanup.
 
-**APK:** [latest release](https://github.com/kinnuworks/rent-back/releases/latest). **Try it in 30 seconds:** install the APK, open it, and the first screen shows a real public wallet already graded. Tap **Practice on devnet**, connect any devnet wallet (Solana Mobile's Fake Wallet works), tap **Send me practice tokens**, then **Get … SOL back** and approve.
+**Walkthrough (2:44, one take on Android):** [youtu.be/qzWOwCtr2eY](https://youtu.be/qzWOwCtr2eY). **APK:** [latest release](https://github.com/kinnuworks/rent-back/releases/latest). **Try it in 30 seconds:** install the APK, open it, and the first screen shows a real public wallet already graded. Tap **Practice on devnet**, connect any devnet wallet (Solana Mobile's Fake Wallet works), tap **Send me practice tokens**, then **Get … SOL back** and approve.
 
 <p>
 <img src="docs/img/core-loop.gif" width="260" alt="Opening the app: a public trader wallet is read and graded with Coingecko data, then the Close list scrolls">
