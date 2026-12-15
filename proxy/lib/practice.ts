@@ -40,6 +40,9 @@ export async function givePractice(wallet: string, env: Record<string, string | 
   const send = sendAndConfirmTransactionFactory({ rpc, rpcSubscriptions: createSolanaRpcSubscriptions(DEVNET_WS) } as any)
   const space = BigInt(getMintSize())
   const rent = await rpc.getMinimumBalanceForRentExemption(space).send()
+  const { value: funds } = await rpc.getBalance(minter.address).send()
+  // each run costs 4 mints, up to 4 token accounts, 0.02 SOL for the wallet and fees: keep 0.05 SOL as the floor
+  if (funds < 50_000_000n) throw new HttpError(503, 'practice tokens are paused: the devnet wallet that pays for them is out of devnet SOL')
   const { value: lifetime } = await rpc.getLatestBlockhash().send()
 
   const jobs = PRACTICE_SET.map(async (c) => {
