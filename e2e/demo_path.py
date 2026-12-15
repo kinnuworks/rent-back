@@ -9,7 +9,10 @@ OUT = os.path.join(os.path.dirname(__file__), "out"); os.makedirs(OUT, exist_ok=
 
 def adb(*a, check=True): return subprocess.run([ADB, *a], capture_output=True, text=True, check=check).stdout
 def ui():
-    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); return adb("shell", "cat", "/sdcard/ui.xml")
+    # The emulator's low-memory killer can end the dump tool while the app cold-starts; a killed dump reads as
+    # "nothing visible yet" and the caller's own time limit still applies.
+    if subprocess.run([ADB, "shell", "uiautomator", "dump", "/sdcard/ui.xml"], capture_output=True).returncode != 0: return ""
+    return adb("shell", "cat", "/sdcard/ui.xml")
 def texts(xml): return re.findall(r'text="([^"]*)"', xml)
 def wait_for(pattern, timeout=60):
     end = time.time() + timeout
