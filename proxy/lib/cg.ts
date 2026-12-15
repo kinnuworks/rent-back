@@ -28,11 +28,12 @@ export function parseMints(q: string | null | undefined, max = 90): string[] {
 }
 
 export type MarketRow = {
-  symbol: string; name: string; imageUrl: string | null; priceUsd: number
-  liquidityUsd: number; volume24hUsd: number; coingeckoId: string | null
+  symbol: string; name: string; imageUrl: string | null; priceUsd: number | null
+  liquidityUsd: number | null; volume24hUsd: number | null; coingeckoId: string | null
 }
 
-const num = (v: unknown) => (v == null || v === '' ? 0 : Number(v))
+// A figure Coingecko leaves out stays null: the app keeps a token it can't value, never reads a gap as $0 and burns it.
+const num = (v: unknown) => { if (v == null || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null }
 
 export function mapMulti(json: any): Record<string, MarketRow> {
   const out: Record<string, MarketRow> = {}
