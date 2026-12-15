@@ -33,8 +33,15 @@ async function snapshot() {
   }
   const rows: any[] = []
   for (const w of wallets) {
-    try { rows.push({ wallet: w, holdings: await scanWallet(RPC, w) }) } catch (e: any) { rows.push({ wallet: w, error: String(e.message) }) }
-    await sleep(400)
+    // The free public RPC rate-limits getTokenAccountsByOwner: pace the scans and wait out a 429 (six tries at most).
+    let row: any
+    for (let i = 0; ; i++) {
+      try { row = { wallet: w, holdings: await scanWallet(RPC, w) }; break } catch (e: any) {
+        if (!String(e.message).includes('429') || i === 5) { row = { wallet: w, error: String(e.message) }; break }
+        await sleep(15_000 * (i + 1))
+      }
+    }
+    rows.push(row); await sleep(2500)
   }
   const mints = [...new Set(rows.flatMap((x) => (x.holdings ?? []).filter((h: any) => h.rawAmount !== '0').map((h: any) => h.mint)))] as string[]
   const mk: Record<string, any> = {}
